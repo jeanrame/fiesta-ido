@@ -3,17 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gran Fiesta Vaquera | Registro & Gran Duelo de Premios</title>
+    <title>GRAN FIESTA VAQUERA - IHO | Registro & Gran Duelo</title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Rye (Western), Lora & Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,600&family=Rye&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts: Rye & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rye&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <!-- QRCode.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
     <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Firebase Realtime Database Compat SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 
     <script>
         tailwind.config = {
@@ -21,24 +32,31 @@
                 extend: {
                     fontFamily: {
                         western: ['Rye', 'serif'],
-                        serif: ['Lora', 'serif'],
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
                     },
                     colors: {
-                        saloon: {
-                            950: '#140c08',
-                            900: '#1c120c',
-                            800: '#261710',
-                            700: '#2a1b12',
-                            600: '#3f281b',
+                        wood: {
+                            950: '#140C08',
+                            900: '#1C120C',
+                            800: '#2B1B12',
+                            700: '#3E271A',
+                            600: '#543524',
                         },
                         gold: {
-                            300: '#fde68a',
-                            400: '#f59e0b',
-                            500: '#d99b26',
-                            600: '#b45309',
+                            300: '#F9DF8D',
+                            400: '#F2C14E',
+                            500: '#D99B26',
+                            600: '#B07614',
                         },
-                        cream: '#fef3c7',
+                        parchment: {
+                            100: '#FDF8EE',
+                            200: '#F5E6C8',
+                            300: '#E8CFA0',
+                        },
+                        rust: {
+                            500: '#B45309',
+                            600: '#9A3412',
+                        }
                     },
                     animation: {
                         'float': 'float 4s ease-in-out infinite',
@@ -47,253 +65,276 @@
                     keyframes: {
                         float: {
                             '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-6px)' },
+                            '50%': { transform: 'translateY(-5px)' },
                         },
                         pulseGold: {
-                            '0%, 100%': { boxShadow: '0 0 0 0 rgba(217, 155, 38, 0.4)' },
-                            '50%': { boxShadow: '0 0 25px 4px rgba(217, 155, 38, 0.25)' },
+                            '0%, 100%': { boxShadow: '0 0 0 0 rgba(217, 155, 38, 0.45)' },
+                            '50%': { boxShadow: '0 0 28px 6px rgba(217, 155, 38, 0.25)' },
                         }
                     }
                 }
             }
         }
     </script>
+
     <style>
         body {
-            background-color: #1c120c;
-            background-image: 
-                radial-gradient(circle at 20% 20%, rgba(217, 155, 38, 0.08) 0%, transparent 45%),
-                radial-gradient(circle at 80% 80%, rgba(180, 83, 9, 0.1) 0%, transparent 45%),
-                repeating-linear-gradient(90deg, rgba(20, 12, 8, 0.25) 0px, rgba(20, 12, 8, 0.25) 2px, transparent 2px, transparent 28px);
-            color: #fef3c7;
+            background-color: #1C120C;
+            background-image:
+                radial-gradient(circle at 18% 15%, rgba(217, 155, 38, 0.09) 0%, transparent 40%),
+                radial-gradient(circle at 82% 85%, rgba(180, 83, 9, 0.12) 0%, transparent 45%),
+                repeating-linear-gradient(90deg, rgba(20, 12, 8, 0.28) 0px, rgba(20, 12, 8, 0.28) 2px, transparent 2px, transparent 32px);
+            color: #F5E6C8;
             overflow-x: hidden;
         }
 
-        /* Marco doble estilo cartel "SE BUSCA" del Lejano Oeste */
-        .wanted-poster {
-            background-color: #261710;
-            border: 3px solid #d99b26;
-            box-shadow: 
-                inset 0 0 0 3px #1c120c,
-                inset 0 0 0 5px #b45309,
-                0 20px 45px -10px rgba(0, 0, 0, 0.85);
+        /* Marco doble Western para paneles oscuros */
+        .saloon-panel {
+            background-color: #2B1B12;
+            border: 2px solid #D99B26;
+            box-shadow:
+                inset 0 0 0 3px #1C120C,
+                inset 0 0 0 4px rgba(217, 155, 38, 0.45),
+                0 18px 40px -10px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Boleto estilo Pergamino del Oeste */
+        .parchment-ticket {
+            background: linear-gradient(180deg, #FDF8EE 0%, #F5E6C8 100%);
+            color: #1C120C;
+            border: 3px solid #B07614;
+            box-shadow:
+                inset 0 0 0 3px #F5E6C8,
+                inset 0 0 0 5px #8C580C,
+                0 22px 45px -10px rgba(0, 0, 0, 0.85);
             position: relative;
         }
 
-        .western-shadow {
-            text-shadow: 2px 3px 0px #140c08, 0 0 20px rgba(217, 155, 38, 0.35);
+        .western-text-shadow {
+            text-shadow: 2px 3px 0px #140C08, 0 0 22px rgba(217, 155, 38, 0.3);
         }
 
-        .leather-btn {
-            background: linear-gradient(180deg, #d99b26 0%, #b45309 100%);
-            border: 2px solid #fde68a;
-            color: #140c08;
-            box-shadow: 0 6px 0 #78350f, 0 12px 20px rgba(0, 0, 0, 0.6);
+        /* Botón principal de cuero/oro */
+        .western-btn {
+            background: linear-gradient(180deg, #F2C14E 0%, #D99B26 60%, #B07614 100%);
+            color: #1C120C;
+            border: 2px solid #F9DF8D;
+            box-shadow: 0 5px 0 #6E4209, 0 10px 20px rgba(0, 0, 0, 0.6);
             transition: all 0.15s ease;
         }
 
-        .leather-btn:hover {
-            filter: brightness(1.08);
+        .western-btn:hover:not(:disabled) {
+            filter: brightness(1.06);
             transform: translateY(-2px);
-            box-shadow: 0 8px 0 #78350f, 0 15px 25px rgba(0, 0, 0, 0.7);
+            box-shadow: 0 7px 0 #6E4209, 0 14px 24px rgba(0, 0, 0, 0.7);
         }
 
-        .leather-btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 #78350f, 0 5px 10px rgba(0, 0, 0, 0.6);
+        .western-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #6E4209, 0 4px 10px rgba(0, 0, 0, 0.6);
         }
 
-        /* Muescas de boleto de cantina / rodeo */
-        .rodeo-ticket-notch {
+        .western-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Muescas laterales del boleto VIP */
+        .ticket-notch {
             position: relative;
         }
-        .rodeo-ticket-notch::before,
-        .rodeo-ticket-notch::after {
+        .ticket-notch::before,
+        .ticket-notch::after {
             content: '';
             position: absolute;
             width: 26px;
             height: 26px;
-            background-color: #1c120c;
-            border: 3px solid #d99b26;
-            border-radius: 50%;
+            background-color: #1C120C;
+            border: 3px solid #B07614;
+            border-radius: 9999px;
             top: 50%;
             transform: translateY(-50%);
             z-index: 10;
         }
-        .rodeo-ticket-notch::before { left: -16px; }
-        .rodeo-ticket-notch::after { right: -16px; }
+        .ticket-notch::before { left: -16px; }
+        .ticket-notch::after { right: -16px; }
 
-        /* Scrollbar estilo cuero */
+        /* Scrollbars personalizadas */
         ::-webkit-scrollbar { width: 7px; height: 7px; }
-        ::-webkit-scrollbar-track { background: #140c08; }
-        ::-webkit-scrollbar-thumb { background: #78350f; border-radius: 9999px; border: 1px solid #d99b26; }
-        ::-webkit-scrollbar-thumb:hover { background: #d99b26; }
+        ::-webkit-scrollbar-track { background: #140C08; }
+        ::-webkit-scrollbar-thumb { background: #543524; border-radius: 9999px; border: 1px solid #D99B26; }
+        ::-webkit-scrollbar-thumb:hover { background: #D99B26; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printable-qr-area, #printable-qr-area * { visibility: visible; }
+            #printable-qr-area { position: fixed; inset: 0; background: white; color: black; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; }
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-gold-500 selection:text-saloon-950">
+<body class="min-h-screen flex flex-col justify-between font-sans antialiased selection:bg-gold-500 selection:text-wood-950">
 
-    <!-- Contenedor de Notificaciones Toast -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- Contenedor de Alertas / Toasts (Sin usar alert/confirm nativo) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Barra Superior de Cantina -->
-    <header class="w-full px-4 py-3 flex justify-between items-center border-b-2 border-gold-600/40 bg-saloon-950/90 backdrop-blur-md sticky top-0 z-30">
+    <!-- ===================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR                                          -->
+    <!-- ===================================================================== -->
+    <header class="w-full px-4 py-3 flex justify-between items-center border-b-2 border-gold-500/40 bg-wood-950/95 backdrop-blur-md sticky top-0 z-30">
         <div class="flex items-center gap-2.5">
-            <!-- Ícono SVG Sombrero Vaquero -->
-            <div class="w-9 h-9 rounded-full bg-gold-500/20 border border-gold-500 flex items-center justify-center text-gold-400">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 16c3 2.5 17 2.5 20 0"/>
-                    <path d="M5 16l2-8c.5-2 2-3 5-3s4.5 1 5 3l2 8"/>
-                    <path d="M7 13h10"/>
-                </svg>
+            <div class="w-10 h-10 rounded-full bg-gold-500/15 border-2 border-gold-500 flex items-center justify-center text-gold-400 shrink-0 shadow-inner">
+                <i class="fa-solid fa-hat-cowboy text-lg"></i>
             </div>
             <div>
-                <span class="font-western tracking-wider text-sm sm:text-base text-gold-400 block leading-none">RODEO DE FIN DE AÑO</span>
-                <span class="text-[11px] text-amber-200/70 tracking-widest uppercase">Cantina & Gran Rifa</span>
+                <span class="font-western tracking-wider text-sm sm:text-base text-gold-400 block leading-tight">GRAN FIESTA VAQUERA • IHO</span>
+                <span class="text-[11px] text-parchment-200/70 tracking-widest uppercase font-semibold">Cantina & Sorteo de Fin de Año</span>
             </div>
         </div>
 
         <div class="flex items-center gap-2">
-            <button id="btn-back-guest" onclick="switchView('guest')" class="hidden text-xs sm:text-sm px-3.5 py-2 rounded-xl bg-saloon-800 hover:bg-saloon-600 text-cream border border-gold-500/50 transition flex items-center gap-1.5 font-semibold">
-                <i data-lucide="ticket" class="w-4 h-4 text-gold-400"></i>
-                <span>Vista Forajido</span>
+            <!-- Botón para volver a Vista Invitado -->
+            <button id="btn-nav-guest" onclick="switchView('guest')" class="hidden text-xs sm:text-sm px-3.5 py-2 rounded-xl bg-wood-800 hover:bg-wood-700 text-parchment-200 border border-gold-500/50 transition font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-ticket text-gold-400"></i>
+                <span class="hidden sm:inline">Vista Invitado</span>
             </button>
 
-            <button id="btn-admin-trigger" onclick="openPinModal()" title="Panel del Sheriff (Organizadores)" class="p-2.5 rounded-xl bg-saloon-800/80 hover:bg-saloon-700 text-gold-500/80 hover:text-gold-300 border border-gold-600/30 transition flex items-center gap-1.5">
-                <i data-lucide="lock" class="w-4 h-4"></i>
-                <span class="hidden sm:inline text-xs font-semibold">Sheriff</span>
+            <!-- Botón para volver al Panel Sheriff desde el Proyector -->
+            <button id="btn-nav-admin" onclick="switchView('admin')" class="hidden text-xs sm:text-sm px-3.5 py-2 rounded-xl bg-wood-800 hover:bg-wood-700 text-gold-300 border border-gold-500/50 transition font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-sliders text-gold-400"></i>
+                <span>Panel Sheriff</span>
+            </button>
+
+            <!-- Candado Secreto de Administrador (PIN 2026) -->
+            <button id="btn-lock-admin" onclick="openPinModal()" title="Panel del Sheriff (Organizadores)" class="p-2.5 rounded-xl bg-wood-800 hover:bg-wood-700 text-gold-400/80 hover:text-gold-300 border border-gold-500/30 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-lock text-sm"></i>
             </button>
         </div>
     </header>
 
     <!-- ===================================================================== -->
-    <!-- VISTA 1: REGISTRO DE FORAJIDOS (INVITADOS)                            -->
+    <!-- VISTA 1: INVITADOS (REGISTRO POR QR Y BOLETO PERGAMINO)               -->
     <!-- ===================================================================== -->
     <main id="view-guest" class="flex-grow flex items-center justify-center p-4 sm:p-6">
         <div class="w-full max-w-md">
 
-            <!-- Cartel Superior Estilo Western -->
+            <!-- Encabezado Western -->
             <div class="text-center mb-6 animate-float">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-500/15 border border-gold-500/50 text-gold-300 text-xs font-bold uppercase tracking-widest mb-3">
-                    <span>★</span> BIENVENIDOS AL LEJANO OESTE <span>★</span>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-500/15 border border-gold-500/50 text-gold-300 text-[11px] font-bold uppercase tracking-widest mb-3">
+                    <i class="fa-solid fa-star text-[10px]"></i> EVENTO ANUAL IHO <i class="fa-solid fa-star text-[10px]"></i>
                 </div>
-                <h1 class="font-western text-2xl sm:text-4xl text-gold-400 western-shadow leading-tight">
+                <h1 class="font-western text-2xl sm:text-3xl text-gold-400 western-text-shadow leading-snug">
                     GRAN FIESTA VAQUERA
                 </h1>
-                <p class="font-serif italic text-amber-200/90 text-base sm:text-lg mt-1">
-                    — Registro de Forajidos —
+                <p class="font-western text-sm sm:text-base text-parchment-200 tracking-wider mt-1">
+                    • REGISTRO DE FORAJIDOS •
                 </p>
             </div>
 
-            <!-- Tarjeta Formulario de Registro -->
-            <div id="guest-form-card" class="wanted-poster rounded-2xl p-6 sm:p-8">
-                <div class="text-center border-b border-dashed border-gold-500/40 pb-3 mb-5">
-                    <p class="text-xs uppercase tracking-[0.2em] text-amber-200/80 font-semibold">
-                        Anota tu nombre en la lista del Sheriff para entrar a las cuadrillas y rifas
+            <!-- Tarjeta 1A: Formulario de Check-in -->
+            <div id="guest-form-container" class="saloon-panel rounded-2xl p-6 sm:p-8">
+                <div class="text-center border-b border-dashed border-gold-500/40 pb-4 mb-5">
+                    <p class="text-xs sm:text-sm text-parchment-200/85 leading-relaxed">
+                        Registra tu llegada en la lista del Sheriff para formar parte de las cuadrillas y participar en las rifas de la noche.
                     </p>
                 </div>
 
-                <form id="checkin-form" onsubmit="handleGuestSubmit(event)" class="space-y-4">
+                <form id="guest-checkin-form" onsubmit="handleGuestRegistration(event)" class="space-y-5">
                     <div>
-                        <label for="guest-name" class="block text-xs font-bold uppercase tracking-wider text-gold-400 mb-1.5">
-                            Nombre Completo del Vaquero(a) *
+                        <label for="input-guest-name" class="block text-xs font-bold uppercase tracking-wider text-gold-400 mb-2">
+                            Nombre y Apellido *
                         </label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gold-500">
-                                <i data-lucide="user" class="w-4 h-4"></i>
+                                <i class="fa-solid fa-user"></i>
                             </span>
-                            <input type="text" id="guest-name" required placeholder="Ej. Juan Carlos Mendoza" autocomplete="off"
-                                class="w-full pl-10 pr-4 py-3.5 bg-saloon-950 border-2 border-gold-600/50 focus:border-gold-400 rounded-xl text-cream placeholder-amber-200/30 outline-none transition text-base">
+                            <input type="text" id="input-guest-name" required placeholder="Ej. Alejandro Ramírez" autocomplete="name"
+                                class="w-full pl-10 pr-4 py-3.5 bg-wood-950 border-2 border-gold-600/50 focus:border-gold-400 rounded-xl text-parchment-100 placeholder-parchment-200/30 outline-none transition text-base font-medium">
                         </div>
                     </div>
 
                     <div>
-                        <label for="guest-dept" class="block text-xs font-bold uppercase tracking-wider text-gold-400 mb-1.5">
+                        <label for="input-guest-dept" class="block text-xs font-bold uppercase tracking-wider text-gold-400 mb-2">
                             Área / Departamento *
                         </label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gold-500">
-                                <i data-lucide="briefcase" class="w-4 h-4"></i>
+                                <i class="fa-solid fa-briefcase"></i>
                             </span>
-                            <select id="guest-dept" required
-                                class="w-full pl-10 pr-10 py-3.5 bg-saloon-950 border-2 border-gold-600/50 focus:border-gold-400 rounded-xl text-cream outline-none transition appearance-none text-base">
-                                <option value="" disabled selected>Selecciona tu rancho / área...</option>
+                            <select id="input-guest-dept" required
+                                class="w-full pl-10 pr-10 py-3.5 bg-wood-950 border-2 border-gold-600/50 focus:border-gold-400 rounded-xl text-parchment-100 outline-none transition appearance-none text-base font-medium">
+                                <option value="" disabled selected>Selecciona tu departamento...</option>
                                 <option value="Operaciones">Operaciones</option>
-                                <option value="Ventas">Ventas</option>
+                                <option value="Comercial / Ventas">Comercial / Ventas</option>
+                                <option value="Logística y Bodega">Logística y Bodega</option>
+                                <option value="Proyectos y Diseño">Proyectos y Diseño</option>
                                 <option value="Administración">Administración</option>
-                                <option value="Logística">Logística</option>
-                                <option value="TI">TI / Sistemas</option>
-                                <option value="RH">Recursos Humanos (RH)</option>
+                                <option value="Sistemas / TI">Sistemas / TI</option>
                                 <option value="Gerencia / Dirección">Gerencia / Dirección</option>
-                                <option value="Otro">Otro Departamento</option>
+                                <option value="Otro">Otro</option>
                             </select>
                             <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gold-500 pointer-events-none">
-                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
                             </span>
                         </div>
                     </div>
 
-                    <div>
-                        <label for="guest-emp-id" class="block text-xs font-bold uppercase tracking-wider text-amber-200/70 mb-1.5">
-                            No. de Empleado <span class="font-normal lowercase">(opcional)</span>
-                        </label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gold-500/70">
-                                <i data-lucide="hash" class="w-4 h-4"></i>
-                            </span>
-                            <input type="text" id="guest-emp-id" placeholder="Ej. 1045" autocomplete="off"
-                                class="w-full pl-10 pr-4 py-3 bg-saloon-950 border-2 border-gold-600/40 focus:border-gold-400 rounded-xl text-cream placeholder-amber-200/30 outline-none transition text-base">
-                        </div>
-                    </div>
-
-                    <div class="pt-2">
-                        <button type="submit" class="w-full leather-btn font-western tracking-wider py-4 px-6 rounded-xl text-base sm:text-lg flex items-center justify-center gap-2.5">
-                            <span>OBTENER PASE DEL RODEO</span>
-                            <i data-lucide="award" class="w-5 h-5"></i>
-                        </button>
-                    </div>
+                    <button type="submit" id="btn-submit-guest" class="w-full western-btn font-western tracking-wider py-4 px-6 rounded-xl text-base sm:text-lg flex items-center justify-center gap-2.5 mt-2">
+                        <span>OBTENER MI PASE</span>
+                        <i class="fa-solid fa-certificate"></i>
+                    </button>
                 </form>
 
-                <div class="mt-6 pt-3 border-t border-gold-600/30 text-center">
-                    <p class="text-xs text-amber-200/60 flex items-center justify-center gap-1.5">
-                        <i data-lucide="shield-check" class="w-4 h-4 text-gold-400"></i>
-                        Un pase por forajido. ¡Prepara tu suerte para el Gran Duelo!
+                <div class="mt-6 pt-4 border-t border-gold-500/20 text-center">
+                    <p class="text-[11px] text-parchment-200/60 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-emerald-400"></i>
+                        Sincronización instantánea con la tómbola central IHO
                     </p>
                 </div>
             </div>
 
-            <!-- Boleto VIP: PASE OFICIAL DEL RODEO (Oculta la cuadrilla asignada) -->
-            <div id="guest-ticket-card" class="hidden wanted-poster rounded-2xl overflow-hidden animate-pulse-gold">
-                <div class="bg-gradient-to-b from-gold-600/30 to-saloon-800 p-6 text-center border-b-2 border-dashed border-gold-500/60">
-                    <div class="w-16 h-16 mx-auto bg-gold-500/20 border-2 border-gold-400 rounded-full flex items-center justify-center text-gold-400 mb-3 shadow-lg">
-                        <!-- Estrella de Sheriff SVG -->
-                        <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
-                        </svg>
+            <!-- Tarjeta 1B: Boleto Pergamino "PASE OFICIAL DEL RODEO" (Regla Anti-Trampa: NO muestra cuadrilla) -->
+            <div id="guest-ticket-container" class="hidden parchment-ticket rounded-2xl overflow-hidden animate-pulse-gold">
+                <div class="p-6 text-center border-b-2 border-dashed border-amber-800/40 bg-amber-900/5">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-amber-900 text-gold-400 border-2 border-gold-500 flex items-center justify-center text-2xl mb-3 shadow-md">
+                        <i class="fa-solid fa-star"></i>
                     </div>
-                    <span class="text-xs font-bold uppercase tracking-[0.25em] text-gold-300">★ PASE OFICIAL DEL RODEO ★</span>
-                    <h2 id="ticket-guest-name" class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1.5">Nombre del Vaquero</h2>
-                    <p id="ticket-guest-dept" class="text-sm text-gold-400 font-semibold mt-0.5">Departamento</p>
+                    <span class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-amber-900 block">
+                        ★ PASE OFICIAL DEL RODEO ★
+                    </span>
+                    <h2 id="ticket-display-name" class="font-western text-2xl sm:text-3xl text-wood-950 mt-2 leading-tight break-words">
+                        Nombre Invitado
+                    </h2>
+                    <p id="ticket-display-dept" class="text-sm font-bold text-rust-600 mt-1 uppercase tracking-wide">
+                        Departamento
+                    </p>
                 </div>
 
-                <div class="p-6 text-center rodeo-ticket-notch bg-saloon-900">
-                    <p class="text-xs uppercase tracking-widest text-amber-200/70 mb-1">Folio Único de Participación</p>
-                    <div id="ticket-folio" class="font-western text-3xl sm:text-4xl tracking-widest text-gold-400 bg-saloon-950 py-3.5 px-5 rounded-xl border-2 border-gold-500/50 inline-block my-1 shadow-inner">
-                        RODEO-000
+                <div class="p-6 text-center ticket-notch">
+                    <p class="text-[11px] font-bold uppercase tracking-widest text-wood-700 mb-1">
+                        Tu Folio Único de Forajido
+                    </p>
+                    <div id="ticket-display-folio" class="font-western text-3xl sm:text-4xl tracking-widest text-gold-400 bg-wood-900 py-3.5 px-6 rounded-xl border-2 border-gold-500 inline-block my-1 shadow-lg">
+                        RODEO-101
                     </div>
 
-                    <div class="mt-5 p-4 rounded-xl bg-gold-500/10 border border-gold-500/40 text-left flex items-start gap-3">
-                        <i data-lucide="sparkles" class="w-6 h-6 text-gold-400 shrink-0 mt-0.5"></i>
+                    <!-- Aviso Anti-Trampa: Equipo oculto hasta la revelación en pantalla gigante -->
+                    <div class="mt-5 p-4 rounded-xl bg-amber-900/10 border border-amber-900/25 text-left flex items-start gap-3">
+                        <i class="fa-solid fa-hat-cowboy text-rust-600 text-xl mt-0.5 shrink-0"></i>
                         <div>
-                            <h4 class="text-sm font-bold text-gold-300 uppercase tracking-wide">Cuadrilla en Secreto</h4>
-                            <p class="text-xs sm:text-sm text-amber-100/90 mt-1 leading-relaxed">
-                                <strong>Tu cuadrilla se revelará en la pantalla principal antes del Gran Duelo.</strong> ¡Pasa a la cantina y disfruta la fiesta!
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-wood-900">
+                                Cuadrilla Sorpresa
+                            </h4>
+                            <p class="text-xs sm:text-sm text-wood-800 mt-1 leading-relaxed font-medium">
+                                ¡Bienvenido a la cantina! <strong>Tu cuadrilla se revelará en la pantalla principal del salón</strong> para que todos los equipos sean 100% sorpresivos.
                             </p>
                         </div>
                     </div>
 
-                    <button onclick="resetGuestForm()" class="mt-6 text-xs text-amber-200/70 hover:text-gold-400 underline transition py-2">
-                        ¿Registrar a otro compañero forajido?
-                    </button>
+                    <div class="mt-5 pt-3 border-t border-amber-900/15">
+                        <button onclick="allowAnotherGuestOnPhone()" class="text-xs font-semibold text-wood-700 hover:text-rust-600 underline transition">
+                            ¿Registrar a otra persona en este teléfono?
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -301,249 +342,349 @@
     </main>
 
     <!-- ===================================================================== -->
-    <!-- VISTA 2: PANEL DE SHERIFF / ADMINISTRADOR (PIN: 2026)                 -->
+    <!-- VISTA 2: PANEL SECRETO DE ADMINISTRADOR / SHERIFF (PIN 2026)          -->
     <!-- ===================================================================== -->
     <section id="view-admin" class="hidden flex-grow p-4 sm:p-6 max-w-7xl mx-auto w-full space-y-6">
 
-        <!-- Cabecera del Panel de Sheriff -->
-        <div class="wanted-poster rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-gold-500 text-saloon-950 uppercase tracking-wider">★ OFICINA DEL SHERIFF ★</span>
-                    <span class="text-xs text-amber-200/70">Control de Cuadrillas y Rifa Mayor</span>
+        <!-- Barra Superior de Estado y Acciones Rápidas -->
+        <div class="saloon-panel rounded-2xl p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-gold-500 text-wood-950 uppercase tracking-wider">
+                        ★ OFICINA DEL SHERIFF ★
+                    </span>
+                    <!-- Indicador de Conexión en Vivo con Firebase -->
+                    <span id="firebase-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+                        <span id="firebase-sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span id="firebase-sync-text">Conectado en vivo • Firebase</span>
+                    </span>
                 </div>
-                <h1 class="font-western text-2xl sm:text-3xl text-gold-400 mt-1">Tablero de Mando del Rodeo</h1>
+                <h1 class="font-western text-2xl sm:text-3xl text-gold-400 pt-1">
+                    Control de Cuadrillas y Rifa IHO
+                </h1>
             </div>
 
+            <!-- Botones de Acción Principal -->
             <div class="flex flex-wrap items-center gap-2.5">
-                <button onclick="openQrModal()" class="px-4 py-2.5 rounded-xl bg-saloon-950 hover:bg-saloon-700 text-cream text-sm font-semibold border border-gold-500/50 transition flex items-center gap-2">
-                    <i data-lucide="qr-code" class="w-4 h-4 text-gold-400"></i>
+                <button onclick="openQrModal()" class="px-3.5 py-2.5 rounded-xl bg-wood-950 hover:bg-wood-700 text-parchment-100 text-xs sm:text-sm font-bold border border-gold-500/50 transition flex items-center gap-2">
+                    <i class="fa-solid fa-qrcode text-gold-400"></i>
                     <span>QR Entrada</span>
                 </button>
-                <button onclick="loadMockData()" class="px-4 py-2.5 rounded-xl bg-saloon-950 hover:bg-saloon-700 text-emerald-300 text-sm font-semibold border border-emerald-500/40 transition flex items-center gap-2">
-                    <i data-lucide="users" class="w-4 h-4"></i>
-                    <span>+15 Vaqueros de Prueba</span>
+
+                <button onclick="seedMockGuests()" id="btn-seed-mock" class="px-3.5 py-2.5 rounded-xl bg-wood-950 hover:bg-wood-700 text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-500/40 transition flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>+15 Prueba</span>
                 </button>
-                <button onclick="switchView('projector')" class="px-5 py-2.5 rounded-xl leather-btn font-western text-sm tracking-wide flex items-center gap-2">
-                    <i data-lucide="tv" class="w-4 h-4"></i>
-                    <span>PROYECTOR: EL GRAN DUELO</span>
+
+                <button onclick="openConfirmResetModal()" class="px-3.5 py-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 text-xs sm:text-sm font-bold border border-rose-500/40 transition flex items-center gap-2">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Limpiar / Reiniciar Base</span>
+                </button>
+
+                <button onclick="switchView('projector')" class="px-4 py-2.5 rounded-xl western-btn font-western text-xs sm:text-sm tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-tv"></i>
+                    <span>MODO PROYECTOR / RIFA</span>
                 </button>
             </div>
         </div>
 
-        <!-- Estadísticas en Vivo -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="wanted-poster p-4 rounded-xl flex items-center justify-between">
+        <!-- Resumen de Contadores en Tiempo Real -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="saloon-panel rounded-2xl p-4 flex items-center justify-between">
                 <div>
-                    <p class="text-xs text-amber-200/70 uppercase font-bold tracking-wider">Vaqueros Registrados</p>
-                    <p id="stat-total" class="font-western text-3xl text-gold-400 mt-1">0</p>
+                    <p class="text-[11px] uppercase tracking-wider text-parchment-200/70 font-bold">Registrados en Vivo</p>
+                    <p id="stat-total-guests" class="font-western text-3xl text-gold-400 mt-1">0</p>
                 </div>
-                <div class="w-12 h-12 rounded-full bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-gold-400">
-                    <i data-lucide="users" class="w-6 h-6"></i>
+                <div class="w-11 h-11 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 text-lg">
+                    <i class="fa-solid fa-users"></i>
                 </div>
             </div>
 
-            <div class="wanted-poster p-4 rounded-xl flex items-center justify-between">
+            <div class="saloon-panel rounded-2xl p-4 flex items-center justify-between">
                 <div>
-                    <p class="text-xs text-amber-200/70 uppercase font-bold tracking-wider">Cuadrillas Formadas</p>
-                    <p id="stat-teams" class="font-western text-3xl text-emerald-400 mt-1">4</p>
+                    <p class="text-[11px] uppercase tracking-wider text-parchment-200/70 font-bold">Cuadrillas Activas</p>
+                    <p id="stat-active-teams" class="font-western text-3xl text-emerald-400 mt-1">0</p>
                 </div>
-                <div class="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
-                    <i data-lucide="shield" class="w-6 h-6"></i>
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-lg">
+                    <i class="fa-solid fa-people-group"></i>
                 </div>
             </div>
 
-            <div class="wanted-poster p-4 rounded-xl flex items-center justify-between">
+            <div class="saloon-panel rounded-2xl p-4 flex items-center justify-between">
                 <div>
-                    <p class="text-xs text-amber-200/70 uppercase font-bold tracking-wider">Patrones / Gerencia Bloqueados</p>
-                    <div class="flex items-baseline gap-2 mt-1">
-                        <p id="stat-blocked-mgr" class="font-western text-3xl text-amber-400">0</p>
-                        <span id="stat-total-mgr" class="text-xs text-amber-200/70">de 0 patrones</span>
-                    </div>
+                    <p class="text-[11px] uppercase tracking-wider text-parchment-200/70 font-bold">Elegibles Premio Mayor</p>
+                    <p id="stat-raffle-eligible" class="font-western text-3xl text-sky-400 mt-1">0</p>
                 </div>
-                <div class="w-12 h-12 rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
-                    <i data-lucide="crown" class="w-6 h-6"></i>
+                <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 text-lg">
+                    <i class="fa-solid fa-gift"></i>
+                </div>
+            </div>
+
+            <div class="saloon-panel rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider text-parchment-200/70 font-bold">Solo Convivencia (Gerencia)</p>
+                    <p id="stat-restricted-guests" class="font-western text-3xl text-amber-400 mt-1">0</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 text-lg">
+                    <i class="fa-solid fa-crown"></i>
                 </div>
             </div>
         </div>
 
-        <!-- Configuración de Cuadrillas y Controles Rápidos -->
-        <div class="wanted-poster p-5 rounded-2xl space-y-5">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-gold-600/30">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-grow max-w-2xl">
+        <!-- Armador de Cuadrillas (Team Builder) -->
+        <div class="saloon-panel rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-gold-500/25 pb-3">
+                <div>
+                    <h2 class="font-western text-lg sm:text-xl text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-dice"></i> Armador de Cuadrillas
+                    </h2>
+                    <p class="text-xs text-parchment-200/75">
+                        Mezcla a todos los asistentes aunque hayan llegado juntos en grupo y repártelos de forma pareja.
+                    </p>
+                </div>
+                <span id="unassigned-badge" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40">
+                    0 sin cuadrilla
+                </span>
+            </div>
+
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+                    <!-- Selector de Número de Cuadrillas -->
                     <div>
-                        <label class="block text-xs font-bold uppercase text-gold-400 mb-1.5">Cantidad de Cuadrillas</label>
-                        <div class="flex items-center gap-2.5">
-                            <input type="number" id="config-team-count" min="2" max="12" value="4" onchange="updateTeamCount(this.value)"
-                                class="w-24 px-3 py-2 bg-saloon-950 border-2 border-gold-600/50 rounded-xl text-cream font-western text-lg text-center focus:border-gold-400 outline-none">
-                            <span class="text-xs text-amber-200/80">cuadrillas activas (2 a 12)</span>
+                        <label for="input-team-count" class="block text-xs font-bold uppercase tracking-wider text-gold-300 mb-1.5">
+                            Número de Cuadrillas (2 - 20)
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="input-team-count" min="2" max="20" value="6" onchange="saveTeamCountSetting(this.value)"
+                                class="w-24 px-3 py-2 bg-wood-950 border-2 border-gold-500/60 rounded-xl text-center font-western text-lg text-gold-400 outline-none focus:border-gold-300">
+                            <span class="text-xs text-parchment-200/70">equipos</span>
                         </div>
                     </div>
 
-                    <div class="flex flex-col justify-center">
-                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none mt-1 sm:mt-4">
-                            <input type="checkbox" id="config-spread-managers" checked class="w-4 h-4 accent-gold-500 rounded">
-                            <span class="text-sm text-cream font-semibold">Evitar juntar Gerencia en la misma cuadrilla</span>
+                    <!-- Checkboxes Anti-Gerencia -->
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" id="chk-separate-managers" checked class="w-4 h-4 accent-amber-500 rounded">
+                            <span class="text-xs sm:text-sm font-semibold text-parchment-100">Separar Gerencia en distintas cuadrillas</span>
                         </label>
-                        <span class="text-[11px] text-amber-200/60 ml-6">Reparte a los Patrones equitativamente</span>
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" id="chk-exclude-managers" checked class="w-4 h-4 accent-amber-500 rounded">
+                            <span class="text-xs sm:text-sm font-semibold text-parchment-100">Excluir Gerencia de premios mayores automáticamente</span>
+                        </label>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <button onclick="blockAllManagersFromRaffle()" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/50 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
-                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
-                        <span>Bloquear toda Gerencia de Premios Mayores</span>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="assignOnlyUnassigned()" id="btn-assign-new" class="hidden px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow">
+                        <i class="fa-solid fa-user-check"></i>
+                        <span>Asignar Recién Llegados</span>
                     </button>
 
-                    <button onclick="randomizeTeams()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-300/50 font-bold text-xs sm:text-sm shadow-lg transition flex items-center gap-2">
-                        <i data-lucide="shuffle" class="w-4 h-4"></i>
-                        <span>¡REPARTIR CUADRILLAS AL AZAR!</span>
+                    <button onclick="shuffleAllTeams()" class="px-5 py-3.5 rounded-xl western-btn font-western text-xs sm:text-sm tracking-wide flex items-center gap-2">
+                        <i class="fa-solid fa-shuffle"></i>
+                        <span>MEZCLAR EQUIPOS ALEATORIAMENTE</span>
                     </button>
                 </div>
-            </div>
-
-            <!-- Herramientas de Respaldo JSON / CSV y Reinicio -->
-            <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-amber-200/60 font-semibold uppercase">Respaldo del Evento:</span>
-                    <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-saloon-950 hover:bg-saloon-700 border border-gold-600/40 text-cream flex items-center gap-1.5">
-                        <i data-lucide="download" class="w-3.5 h-3.5 text-gold-400"></i> Exportar JSON
-                    </button>
-                    <label class="px-3 py-1.5 rounded-lg bg-saloon-950 hover:bg-saloon-700 border border-gold-600/40 text-cream flex items-center gap-1.5 cursor-pointer">
-                        <i data-lucide="upload" class="w-3.5 h-3.5 text-gold-400"></i> Importar JSON
-                        <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
-                    </label>
-                    <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-saloon-950 hover:bg-saloon-700 border border-gold-600/40 text-cream flex items-center gap-1.5">
-                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i> Exportar CSV
-                    </button>
-                </div>
-
-                <button onclick="openResetModal()" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/40 text-rose-300 font-semibold flex items-center gap-1.5">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Reiniciar Evento
-                </button>
             </div>
         </div>
 
-        <!-- Vaqueros Recién Llegados (Sin Cuadrilla aún) -->
-        <div id="unassigned-section" class="hidden wanted-poster p-5 rounded-2xl border-sky-400/60">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                <h3 class="font-western text-lg text-sky-300 flex items-center gap-2">
-                    <i data-lucide="clock" class="w-5 h-5"></i> Forajidos en la Puerta (Sin Cuadrilla)
-                </h3>
-                <button onclick="assignUnassignedEquitably()" class="text-xs px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-bold transition">
-                    Asignar automáticamente a las cuadrillas
+        <!-- Tabla de Control Anti-Gerencia y Edición Manual en Vivo -->
+        <div class="saloon-panel rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gold-500/25 pb-4">
+                <div>
+                    <h2 class="font-western text-lg sm:text-xl text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-list"></i> Control Anti-Gerencia & Lista de Invitados
+                    </h2>
+                    <p class="text-xs text-parchment-200/75 mt-0.5">
+                        Quienes estén en <span class="text-amber-400 font-bold">"Solo Convivencia"</span> sí aparecen en su cuadrilla en el proyector, pero la tómbola individual los salta discretamente.
+                    </p>
+                </div>
+
+                <button onclick="exportGuestsCSV()" class="self-start md:self-auto px-3.5 py-2 rounded-xl bg-wood-950 hover:bg-wood-700 border border-gold-500/40 text-xs font-bold text-gold-300 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-csv"></i> Exportar Excel / CSV
                 </button>
             </div>
-            <div id="unassigned-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-        </div>
 
-        <!-- Tablero de Cuadrillas (Control Manual Anti-Gerencia) -->
-        <div>
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                <h2 class="font-western text-xl text-gold-400 flex items-center gap-2">
-                    <i data-lucide="shield" class="w-5 h-5"></i>
-                    <span>Cuadrillas Formadas (Edición Manual del Sheriff)</span>
-                </h2>
-                <p class="text-xs text-amber-200/80">
-                    Cambia de cuadrilla con el selector o alterna entre <span class="text-emerald-400 font-bold">Participa en Rifa</span> y <span class="text-amber-400 font-bold">Solo Convivencia</span>.
-                </p>
+            <!-- Filtros y Búsqueda -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gold-500/70">
+                        <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                    </span>
+                    <input type="text" id="filter-search" oninput="renderAdminTable()" placeholder="Buscar por nombre o folio RODEO..."
+                        class="w-full pl-9 pr-3 py-2.5 bg-wood-950 border border-gold-600/40 focus:border-gold-400 rounded-xl text-sm text-parchment-100 placeholder-parchment-200/40 outline-none">
+                </div>
+
+                <select id="filter-team" onchange="renderAdminTable()"
+                    class="w-full px-3 py-2.5 bg-wood-950 border border-gold-600/40 focus:border-gold-400 rounded-xl text-sm text-parchment-100 outline-none">
+                    <option value="ALL">Todas las Cuadrillas</option>
+                    <option value="UNASSIGNED">Sin Cuadrilla Asignada</option>
+                </select>
+
+                <select id="filter-dept" onchange="renderAdminTable()"
+                    class="w-full px-3 py-2.5 bg-wood-950 border border-gold-600/40 focus:border-gold-400 rounded-xl text-sm text-parchment-100 outline-none">
+                    <option value="ALL">Todos los Departamentos</option>
+                    <option value="MANAGERS_ONLY">★ Solo Gerencia / Restringidos</option>
+                    <option value="Operaciones">Operaciones</option>
+                    <option value="Comercial / Ventas">Comercial / Ventas</option>
+                    <option value="Logística y Bodega">Logística y Bodega</option>
+                    <option value="Proyectos y Diseño">Proyectos y Diseño</option>
+                    <option value="Administración">Administración</option>
+                    <option value="Sistemas / TI">Sistemas / TI</option>
+                    <option value="Gerencia / Dirección">Gerencia / Dirección</option>
+                    <option value="Otro">Otro</option>
+                </select>
             </div>
 
-            <div id="admin-teams-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                <!-- Tarjetas de cuadrillas renderizadas por JS -->
+            <!-- Tabla Responsiva -->
+            <div class="overflow-x-auto rounded-xl border border-gold-500/30 bg-wood-950/70">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-gold-500/30 bg-wood-900 text-[11px] font-extrabold uppercase tracking-wider text-gold-400">
+                            <th class="py-3 px-4">Folio</th>
+                            <th class="py-3 px-4">Forajido / Invitado</th>
+                            <th class="py-3 px-4">Departamento</th>
+                            <th class="py-3 px-4">Cuadrilla (Manual)</th>
+                            <th class="py-3 px-4">Estado en Rifa Mayor</th>
+                            <th class="py-3 px-4 text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-guests-tbody" class="divide-y divide-gold-500/15 text-sm">
+                        <!-- Filas dinámicas -->
+                    </tbody>
+                </table>
             </div>
         </div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- VISTA 3: PANTALLA GIGANTE / PROYECTOR ("EL GRAN DUELO")               -->
+    <!-- VISTA 3: MODO PROYECTOR / PANTALLA GIGANTE ("EL GRAN DUELO")          -->
     <!-- ===================================================================== -->
-    <section id="view-projector" class="hidden flex-grow p-4 sm:p-8 max-w-7xl mx-auto w-full flex flex-col justify-between space-y-8">
+    <section id="view-projector" class="hidden flex-grow p-4 sm:p-8 max-w-[1440px] mx-auto w-full space-y-6">
 
-        <div>
-            <!-- Encabezado Pantalla Gigante -->
-            <div class="text-center mb-8">
-                <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gold-500/20 border border-gold-400 text-gold-300 text-xs sm:text-sm font-bold tracking-[0.2em] uppercase mb-2">
-                    ★ RODEO DE FIN DE AÑO ★
-                </div>
-                <h1 class="font-western text-3xl sm:text-5xl lg:text-6xl text-gold-400 western-shadow">
-                    LAS CUADRILLAS DEL SALÓN
+        <!-- Cabecera y Pestañas del Proyector -->
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4 border-b-2 border-gold-500/30 pb-5">
+            <div class="text-center md:text-left">
+                <span class="text-xs font-extrabold uppercase tracking-[0.25em] text-gold-400 block">
+                    ★ GRAN FIESTA VAQUERA IHO ★
+                </span>
+                <h1 class="font-western text-3xl sm:text-5xl text-parchment-100 western-text-shadow mt-1">
+                    EL GRAN DUELO DE PREMIOS
                 </h1>
-                <p class="font-serif italic text-amber-200/90 text-base sm:text-xl mt-2">
-                    ¡Ubica tu cuadrilla y prepárate para El Gran Duelo de Premios!
-                </p>
             </div>
 
-            <!-- Grid de Cuadrillas para Proyección -->
-            <div id="projector-teams-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <!-- Renderizado por JS -->
+            <!-- Selector de Pestañas (Tab A y Tab B) -->
+            <div class="flex items-center gap-2 bg-wood-950 p-1.5 rounded-2xl border-2 border-gold-500/50">
+                <button id="tab-btn-teams" onclick="switchProjectorTab('teams')" class="px-5 py-3 rounded-xl font-western text-xs sm:text-sm tracking-wide transition bg-gold-500 text-wood-950 shadow">
+                    <i class="fa-solid fa-people-group mr-1.5"></i> Cuadrillas en el Salón
+                </button>
+                <button id="tab-btn-raffle" onclick="switchProjectorTab('raffle')" class="px-5 py-3 rounded-xl font-western text-xs sm:text-sm tracking-wide transition text-parchment-200 hover:text-gold-300">
+                    <i class="fa-solid fa-trophy mr-1.5"></i> El Gran Duelo (Tómbola)
+                </button>
             </div>
         </div>
 
-        <!-- Tómbola Animada: EL GRAN DUELO -->
-        <div class="wanted-poster rounded-3xl p-6 sm:p-10 text-center max-w-4xl mx-auto w-full">
-            <div class="inline-flex items-center gap-2 text-gold-400 mb-1">
-                <i data-lucide="crosshair" class="w-6 h-6"></i>
-                <span class="font-western text-2xl sm:text-4xl tracking-wide western-shadow">EL GRAN DUELO DE PREMIOS</span>
-                <i data-lucide="crosshair" class="w-6 h-6"></i>
-            </div>
-            <p class="text-xs sm:text-sm text-amber-200/80 mb-6">
-                Paso 1: Elegimos la Cuadrilla Finalista &bull; Paso 2: ¡A darle al gatillo por el Premio Mayor!
-            </p>
-
-            <!-- Pantalla de Suspenso / Ganador -->
-            <div id="raffle-display" class="bg-saloon-950 border-2 border-gold-500/60 rounded-2xl p-6 sm:p-8 mb-6 min-h-[150px] flex flex-col items-center justify-center shadow-inner">
-                <p id="raffle-status" class="text-xs sm:text-sm uppercase tracking-[0.25em] text-gold-400 font-bold mb-2">
-                    Tómbola Lista
+        <!-- PESTAÑA A: CUADRILLAS EN EL SALÓN (100% Discreto: nunca muestra etiquetas de Gerencia/Exclusión) -->
+        <div id="projector-tab-teams" class="space-y-4">
+            <div class="flex items-center justify-between">
+                <p class="text-sm sm:text-lg text-parchment-200/90 font-medium">
+                    Busca tu nombre y reúne a tu cuadrilla para las dinámicas y premios grupales:
                 </p>
-                <div id="raffle-result" class="font-western text-2xl sm:text-5xl text-cream tracking-wide leading-tight">
-                    ¿Quién se llevará la Tele?
+                <span id="projector-total-counter" class="px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-500/40 text-gold-300 font-bold text-sm">
+                    0 Vaqueros en el Salón
+                </span>
+            </div>
+
+            <div id="projector-teams-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                <!-- Cuadrillas renderizadas en vivo -->
+            </div>
+        </div>
+
+        <!-- PESTAÑA B: EL GRAN DUELO (TÓMBOLA DE CUADRILLA Y GANADOR INDIVIDUAL) -->
+        <div id="projector-tab-raffle" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+            <!-- Escenario Principal de la Tómbola (2 columnas en pantallas grandes) -->
+            <div class="lg:col-span-2 saloon-panel rounded-3xl p-6 sm:p-10 text-center space-y-6 relative overflow-hidden">
+                <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gold-500/15 border border-gold-400/50 text-gold-300 text-xs font-extrabold uppercase tracking-[0.2em]">
+                    <i class="fa-solid fa-star"></i> TÓMBOLA OFICIAL DEL SHERIFF <i class="fa-solid fa-star"></i>
                 </div>
-                <p id="raffle-subresult" class="text-sm sm:text-lg text-emerald-400 mt-2 font-serif italic"></p>
+
+                <!-- Pantalla Gigante de Ruleta -->
+                <div id="raffle-stage-box" class="parchment-ticket rounded-3xl p-8 sm:p-12 min-h-[260px] flex flex-col items-center justify-center transition-all duration-300">
+                    <span id="raffle-stage-label" class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-rust-600 mb-2">
+                        LISTOS PARA EL SORTEO
+                    </span>
+
+                    <div id="raffle-stage-main" class="font-western text-3xl sm:text-5xl lg:text-6xl text-wood-950 leading-tight break-words max-w-2xl">
+                        ¿Quién ganará hoy?
+                    </div>
+
+                    <div id="raffle-stage-sub" class="mt-3 text-base sm:text-2xl font-extrabold text-amber-900 tracking-wide">
+                        Selecciona el modo de sorteo abajo
+                    </div>
+                </div>
+
+                <!-- Botones de Disparo de Sorteo -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <button id="btn-raffle-squad" onclick="spinSquadRaffle()" class="py-4 px-6 rounded-2xl bg-wood-950 hover:bg-wood-800 border-2 border-gold-500 text-gold-400 font-western text-sm sm:text-base tracking-wide transition flex items-center justify-center gap-2.5 shadow-lg">
+                        <i class="fa-solid fa-users-rays text-lg"></i>
+                        <span>1. SORTEAR CUADRILLA GANADORA</span>
+                    </button>
+
+                    <button id="btn-raffle-individual" onclick="spinIndividualRaffle()" class="py-4 px-6 rounded-2xl western-btn font-western text-sm sm:text-base tracking-wide flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-bullseye text-lg"></i>
+                        <span>2. ¡A DARLE AL GATILLO! (INDIVIDUAL)</span>
+                    </button>
+                </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <button id="btn-spin-team" onclick="spinWinningTeam()" class="w-full sm:w-auto px-6 py-4 rounded-xl bg-saloon-950 hover:bg-saloon-700 border-2 border-gold-500 text-gold-300 font-western text-sm sm:text-base tracking-wide transition flex items-center justify-center gap-2.5">
-                    <i data-lucide="shield" class="w-5 h-5 text-gold-400"></i>
-                    <span>1. SORTEAR CUADRILLA GANADORA</span>
-                </button>
+            <!-- Columna Derecha: Historial de Ganadores -->
+            <div class="saloon-panel rounded-3xl p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-gold-500/30 pb-3">
+                    <h3 class="font-western text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-medal"></i> Historial de Ganadores
+                    </h3>
+                    <button onclick="resetWinnersHistory()" title="Permitir que todos vuelvan a participar" class="text-xs text-parchment-200/60 hover:text-gold-400 underline font-semibold">
+                        Reiniciar ganadores
+                    </button>
+                </div>
 
-                <button id="btn-spin-person" onclick="spinWinningPerson()" class="w-full sm:w-auto px-7 py-4 rounded-xl leather-btn font-western text-sm sm:text-base tracking-wide flex items-center justify-center gap-2.5">
-                    <i data-lucide="sparkles" class="w-5 h-5"></i>
-                    <span>2. ¡A DARLE AL GATILLO! (GANADOR)</span>
-                </button>
+                <div id="winners-history-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+                    <p class="text-xs text-parchment-200/50 italic text-center py-8">
+                        Aún no hay ganadores registrados en esta ronda.
+                    </p>
+                </div>
             </div>
+
         </div>
-
     </section>
 
     <!-- Pie de Página -->
-    <footer class="w-full py-4 text-center text-xs text-amber-200/40 border-t border-gold-600/20 bg-saloon-950/60">
-        ★ Gran Fiesta Vaquera &bull; Registro Oficial y Tómbola del Sheriff ★
+    <footer class="w-full py-4 px-4 text-center text-xs text-parchment-200/45 border-t border-gold-500/20 bg-wood-950/80">
+        GRAN FIESTA VAQUERA • IHO &bull; Sincronización en Tiempo Real
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 1: ACCESO PIN DEL SHERIFF (2026)                                -->
+    <!-- MODAL 1: PIN DE ACCESO AL PANEL DEL SHERIFF (2026)                    -->
     <!-- ===================================================================== -->
-    <div id="modal-pin" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="wanted-poster rounded-2xl max-w-sm w-full p-6 text-center">
-            <div class="w-14 h-14 rounded-full bg-gold-500/20 border-2 border-gold-400 text-gold-400 flex items-center justify-center mx-auto mb-3">
-                <i data-lucide="key-round" class="w-7 h-7"></i>
+    <div id="modal-pin" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="saloon-panel rounded-2xl max-w-sm w-full p-6 text-center">
+            <div class="w-14 h-14 rounded-full bg-gold-500/15 border-2 border-gold-500 text-gold-400 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-user-shield"></i>
             </div>
             <h3 class="font-western text-xl text-gold-400">Acceso del Sheriff</h3>
-            <p class="text-xs text-amber-200/80 mt-1 mb-4">
-                Ingresa la clave secreta para controlar las cuadrillas.<br>
-                <span class="text-gold-300 font-semibold">(PIN: 2026)</span>
+            <p class="text-xs text-parchment-200/75 mt-1 mb-4">
+                Ingresa el PIN de organizadores para gestionar cuadrillas y rifas.
             </p>
 
-            <form onsubmit="verifyPin(event)" class="space-y-4">
-                <input type="password" id="admin-pin-input" maxlength="6" placeholder="••••" inputmode="numeric"
-                    class="w-full text-center tracking-[0.5em] text-2xl font-western py-3 bg-saloon-950 border-2 border-gold-500/60 focus:border-gold-400 rounded-xl text-cream outline-none">
+            <form onsubmit="handlePinSubmit(event)" class="space-y-4">
+                <input type="password" id="input-admin-pin" maxlength="6" placeholder="••••" inputmode="numeric"
+                    class="w-full text-center tracking-[0.5em] text-2xl font-western py-3 bg-wood-950 border-2 border-gold-500/60 focus:border-gold-400 rounded-xl text-parchment-100 outline-none">
                 <div class="flex gap-2.5">
-                    <button type="button" onclick="closePinModal()" class="w-1/2 py-2.5 rounded-xl bg-saloon-950 border border-gold-600/40 text-amber-200 text-sm font-semibold hover:bg-saloon-700 transition">
+                    <button type="button" onclick="closePinModal()" class="w-1/2 py-2.5 rounded-xl bg-wood-950 border border-gold-500/40 text-parchment-200 text-sm font-bold hover:bg-wood-800 transition">
                         Cancelar
                     </button>
-                    <button type="submit" class="w-1/2 py-2.5 rounded-xl leather-btn font-western text-sm">
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl western-btn font-western text-sm">
                         Entrar
                     </button>
                 </div>
@@ -552,25 +693,42 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 2: CÓDIGO QR PARA LA ENTRADA DEL SALÓN                         -->
+    <!-- MODAL 2: GENERADOR DE CÓDIGO QR PARA ENTRADA                          -->
     <!-- ===================================================================== -->
     <div id="modal-qr" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="wanted-poster rounded-2xl max-w-sm w-full p-6 text-center">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-gold-400">★ CARTEL DE ENTRADA ★</span>
-            <h3 class="font-western text-xl text-cream mt-0.5 mb-1">Escanea y Regístrate</h3>
-            <p class="text-xs text-amber-200/80 mb-4">Imprime o muestra este código QR en la puerta de la cantina.</p>
-
-            <div class="bg-white p-4 rounded-2xl inline-block mx-auto mb-3 border-4 border-gold-500 shadow-xl">
-                <div id="qrcode-container"></div>
+        <div class="saloon-panel rounded-2xl max-w-md w-full p-6 text-center space-y-4">
+            <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-widest text-gold-400">★ CARTEL PARA LA ENTRADA ★</span>
+                <h3 class="font-western text-2xl text-parchment-100 mt-1">QR de Registro de Invitados</h3>
+                <p class="text-xs text-parchment-200/75 mt-1">
+                    Al escanear este código con su celular, cada invitado caerá directo en esta misma base de datos.
+                </p>
             </div>
 
-            <p id="qr-url-text" class="text-[11px] text-amber-200/70 break-all bg-saloon-950 p-2 rounded-lg mb-4 font-mono border border-gold-600/30"></p>
+            <!-- Área Imprimible -->
+            <div id="printable-qr-area" class="parchment-ticket rounded-2xl p-5 inline-block mx-auto">
+                <p class="font-western text-base text-wood-950 mb-2">GRAN FIESTA VAQUERA • IHO</p>
+                <div id="qrcode-box" class="bg-white p-3 rounded-xl inline-block border-2 border-wood-900"></div>
+                <p class="text-xs font-extrabold uppercase tracking-wider text-rust-600 mt-2">Escanea para obtener tu Pase</p>
+            </div>
 
-            <div class="flex gap-2">
-                <button onclick="downloadQR()" class="w-1/2 py-3 rounded-xl bg-saloon-950 hover:bg-saloon-700 border border-gold-500 text-gold-300 font-bold text-xs flex items-center justify-center gap-1.5">
-                    <i data-lucide="download" class="w-4 h-4"></i> Descargar QR
+            <!-- URL Editable -->
+            <div class="text-left">
+                <label class="block text-[11px] font-bold uppercase text-gold-400 mb-1">Enlace del QR (puedes pegar tu URL de Vercel):</label>
+                <div class="flex gap-2">
+                    <input type="text" id="input-qr-url" oninput="regenerateQR(this.value)"
+                        class="w-full px-3 py-2 bg-wood-950 border border-gold-500/50 rounded-xl text-xs text-parchment-100 font-mono outline-none focus:border-gold-400">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1">
+                <button onclick="downloadQrImage()" class="py-2.5 px-3 rounded-xl bg-wood-950 hover:bg-wood-800 border border-gold-500/50 text-gold-300 text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-download"></i> PNG
                 </button>
-                <button onclick="closeQrModal()" class="w-1/2 py-3 rounded-xl leather-btn font-western text-xs">
+                <button onclick="window.print()" class="py-2.5 px-3 rounded-xl bg-wood-950 hover:bg-wood-800 border border-gold-500/50 text-parchment-100 text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-print"></i> Imprimir
+                </button>
+                <button onclick="closeQrModal()" class="py-2.5 px-3 rounded-xl western-btn font-western text-xs">
                     Cerrar
                 </button>
             </div>
@@ -578,22 +736,22 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 3: CONFIRMACIÓN DE REINICIO DE EVENTO                           -->
+    <!-- MODAL 3: CONFIRMACIÓN PARA LIMPIAR / REINICIAR BASE DE DATOS          -->
     <!-- ===================================================================== -->
-    <div id="modal-reset" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="wanted-poster rounded-2xl max-w-sm w-full p-6 text-center border-rose-500">
-            <div class="w-12 h-12 rounded-full bg-rose-500/20 border border-rose-500 text-rose-400 flex items-center justify-center mx-auto mb-3">
-                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+    <div id="modal-confirm-reset" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="saloon-panel rounded-2xl max-w-sm w-full p-6 text-center border-rose-500">
+            <div class="w-14 h-14 rounded-full bg-rose-500/20 border-2 border-rose-500 text-rose-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
-            <h3 class="font-western text-lg text-rose-400">¿Reiniciar Todo el Rodeo?</h3>
-            <p class="text-xs text-amber-200/80 mt-2 mb-5">
-                Se borrarán todos los vaqueros registrados y las cuadrillas actuales. Esta acción no se puede deshacer.
+            <h3 class="font-western text-xl text-rose-400">¿Limpiar Base de Datos?</h3>
+            <p class="text-xs text-parchment-200/80 mt-2 mb-5 leading-relaxed">
+                Esto borrará de Firebase a <strong>todos los invitados registrados y ganadores actuales</strong> en todos los dispositivos conectados. Ideal para limpiar pruebas antes de que empiece la fiesta.
             </p>
             <div class="flex gap-2.5">
-                <button onclick="closeResetModal()" class="w-1/2 py-2.5 rounded-xl bg-saloon-950 border border-gold-600/40 text-cream text-xs font-bold">
+                <button onclick="closeConfirmResetModal()" class="w-1/2 py-2.5 rounded-xl bg-wood-950 border border-gold-500/40 text-parchment-100 text-xs font-bold">
                     Cancelar
                 </button>
-                <button onclick="confirmResetEvent()" class="w-1/2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
+                <button onclick="executeClearDatabase()" class="w-1/2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow-lg">
                     Sí, borrar todo
                 </button>
             </div>
@@ -601,699 +759,1036 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- LÓGICA JAVASCRIPT DEL RODEO                                           -->
+    <!-- LÓGICA DE APLICACIÓN + FIREBASE REALTIME DATABASE                     -->
     <!-- ===================================================================== -->
     <script>
-        const STORAGE_KEY = 'rodeo_fin_de_ano_2026_v1';
-        const SHERIFF_PIN = '2026';
+        // 1. CONFIGURACIÓN DIRECTA A LA BASE REAL DEL USUARIO
+        const FIREBASE_DB_URL = "https://fiesta-iho-default-rtdb.firebaseio.com";
+        const ROOT_PATH = "fiesta_vaquera";
+        const LOCAL_TICKET_KEY = "iho_fiesta_vaquera_guest_id";
+        const ADMIN_PIN = "2026";
 
-        // Nombres temáticos para las Cuadrillas
-        const WESTERN_SQUAD_NAMES = [
-            'Cuadrilla 1: Los Renegados',
-            'Cuadrilla 2: Espuelas de Oro',
-            'Cuadrilla 3: Forajidos del Norte',
-            'Cuadrilla 4: Jinetes de Plata',
-            'Cuadrilla 5: Lobos del Desierto',
-            'Cuadrilla 6: Pistoleros del Sur',
-            'Cuadrilla 7: Estrella del Sheriff',
-            'Cuadrilla 8: Vaqueros de Hierro',
-            'Cuadrilla 9: Águilas del Cañón',
-            'Cuadrilla 10: Centellas del Oeste',
-            'Cuadrilla 11: Toros Salvajes',
-            'Cuadrilla 12: Leyenda Dorada'
+        // Subtítulos vaqueros divertidos para hasta 20 cuadrillas
+        const COWBOY_SUBTITLES = [
+            "Forajidos del Norte",
+            "Vaqueros del Desierto",
+            "Espuelas de Oro",
+            "Jinetes de la Sierra",
+            "Centauros del Río",
+            "Cazadores de Recompensas",
+            "Pistolas de Plata",
+            "Leyendas del Cañón",
+            "Lobos de la Cantina",
+            "Guardianes del Rancho",
+            "Renegados del Sol",
+            "Estrellas del Oeste",
+            "Corceles de Fuego",
+            "Halcones de la Frontera",
+            "Bravos de Durango",
+            "Siete Magníficos",
+            "amos del Lazo",
+            "Relámpagos del Sur",
+            "Coyotes Nocturnos",
+            "Titanes del Rodeo"
         ];
 
-        const SQUAD_STYLES = [
-            { border: 'border-amber-400', badge: 'bg-amber-500/20 text-amber-300 border-amber-400/50', dot: 'bg-amber-400' },
-            { border: 'border-emerald-400', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50', dot: 'bg-emerald-400' },
-            { border: 'border-orange-400', badge: 'bg-orange-500/20 text-orange-300 border-orange-400/50', dot: 'bg-orange-400' },
-            { border: 'border-sky-400', badge: 'bg-sky-500/20 text-sky-300 border-sky-400/50', dot: 'bg-sky-400' },
-            { border: 'border-rose-400', badge: 'bg-rose-500/20 text-rose-300 border-rose-400/50', dot: 'bg-rose-400' },
-            { border: 'border-purple-400', badge: 'bg-purple-500/20 text-purple-300 border-purple-400/50', dot: 'bg-purple-400' }
-        ];
-
-        let appState = {
-            guests: [], // { id, name, dept, empId, folio, teamIndex, excludedFromRaffle }
-            teamCount: 4,
-            squadNames: [...WESTERN_SQUAD_NAMES],
-            selectedWinningTeam: null
+        // Estado reactivo sincronizado con Firebase
+        let state = {
+            guests: {},      // diccionario { id: { id, name, dept, folio, timestamp, team, isManagement, raffleEligible, hasWon } }
+            settings: {
+                teamCount: 6
+            },
+            winners: {}      // diccionario { winId: { type, title, subtitle, timestamp } }
         };
 
-        let isSheriffLogged = false;
-        let qrInstance = null;
+        let db = null;
+        let usingRestFallback = false;
+        let restPollTimer = null;
+        let isAdminUnlocked = false;
+        let isSpinningRaffle = false;
 
-        // --- INICIALIZACIÓN ---
-        window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            lucide.createIcons();
-            renderAdminPanel();
+        // =====================================================================
+        // INICIALIZACIÓN FIREBASE SDK + FALLBACK REST AUTOMÁTICO
+        // =====================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            initFirebaseSync();
+            restoreGuestTicketIfPresent();
         });
 
-        function loadState() {
+        function initFirebaseSync() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    appState = { ...appState, ...parsed };
+                if (typeof firebase !== "undefined") {
+                    if (!firebase.apps.length) {
+                        firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
+                    }
+                    db = firebase.database();
+
+                    // Monitorear estado de conexión en vivo
+                    db.ref(".info/connected").on("value", (snap) => {
+                        if (snap.val() === true) {
+                            updateSyncBadge("online", "Conectado en vivo • Firebase");
+                        } else {
+                            updateSyncBadge("connecting", "Reconectando a Firebase...");
+                        }
+                    });
+
+                    // Escuchar cambios en tiempo real en /fiesta_vaquera
+                    db.ref(ROOT_PATH).on("value", (snapshot) => {
+                        const val = snapshot.val() || {};
+                        applyIncomingData(val);
+                        updateSyncBadge("online", "Conectado en vivo • Firebase");
+                    }, (err) => {
+                        console.warn("Firebase SDK bloqueado o con error, activando REST fallback:", err);
+                        startRestFallback();
+                    });
+                } else {
+                    startRestFallback();
                 }
-            } catch (err) {
-                console.error('Error al cargar datos:', err);
+            } catch (e) {
+                console.warn("Error inicializando SDK, usando REST fallback:", e);
+                startRestFallback();
             }
         }
 
-        function saveState() {
+        function startRestFallback() {
+            if (usingRestFallback) return;
+            usingRestFallback = true;
+            updateSyncBadge("online", "Conectado REST • Firebase");
+            fetchFromRest();
+            restPollTimer = setInterval(fetchFromRest, 3000);
+        }
+
+        async function fetchFromRest() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                const res = await fetch(`${FIREBASE_DB_URL}/${ROOT_PATH}.json`);
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const data = await res.json() || {};
+                applyIncomingData(data);
+                updateSyncBadge("online", "Conectado en vivo • Firebase");
             } catch (err) {
-                console.error('Error al guardar datos:', err);
+                updateSyncBadge("error", "Sin conexión a Firebase (Revisa Reglas)");
             }
         }
 
-        function isManagement(dept) {
-            return dept === 'Gerencia / Dirección';
+        function applyIncomingData(data) {
+            state.guests = data.guests || {};
+            state.settings = data.settings || { teamCount: 6 };
+            state.winners = data.winners || {};
+
+            // Sincronizar UI
+            document.getElementById("input-team-count").value = state.settings.teamCount || 6;
+            refreshTeamFilterOptions();
+            renderAdminStatsAndBadges();
+            renderAdminTable();
+            renderProjectorTeams();
+            renderWinnersHistory();
+            restoreGuestTicketIfPresent();
         }
 
-        // --- TOAST DE NOTIFICACIONES ---
-        function showToast(msg, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const el = document.createElement('div');
-            const styles = {
-                success: 'bg-saloon-950 border-emerald-400 text-emerald-300',
-                warning: 'bg-saloon-950 border-gold-400 text-gold-300',
-                error: 'bg-saloon-950 border-rose-500 text-rose-300'
-            };
-            el.className = `pointer-events-auto px-4 py-3 rounded-xl border-2 shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 ${styles[type]}`;
-            el.innerHTML = `<span>★</span><span>${msg}</span>`;
-            container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = '0';
-                el.style.transform = 'translateX(20px)';
-                setTimeout(() => el.remove(), 300);
-            }, 3000);
-        }
+        function updateSyncBadge(status, label) {
+            const badge = document.getElementById("firebase-sync-badge");
+            const dot = document.getElementById("firebase-sync-dot");
+            const text = document.getElementById("firebase-sync-text");
+            if (!badge || !dot || !text) return;
 
-        // --- CAMBIO DE VISTAS ---
-        function switchView(view) {
-            ['guest', 'admin', 'projector'].forEach(v => {
-                document.getElementById(`view-${v}`).classList.add('hidden');
-            });
-            document.getElementById(`view-${view}`).classList.remove('hidden');
-
-            const backBtn = document.getElementById('btn-back-guest');
-            if (view === 'guest') {
-                backBtn.classList.add('hidden');
+            text.textContent = label;
+            if (status === "online") {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+            } else if (status === "connecting") {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40";
+                dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
             } else {
-                backBtn.classList.remove('hidden');
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/40";
+                dot.className = "w-2 h-2 rounded-full bg-rose-400";
             }
-
-            if (view === 'admin') renderAdminPanel();
-            if (view === 'projector') renderProjectorView();
-            lucide.createIcons();
         }
 
-        // --- VISTA 1: REGISTRO DE FORAJIDOS ---
-        function handleGuestSubmit(e) {
-            e.preventDefault();
-            const name = document.getElementById('guest-name').value.trim();
-            const dept = document.getElementById('guest-dept').value;
-            const empId = document.getElementById('guest-emp-id').value.trim();
+        // Helpers universales de escritura en Firebase (SDK o REST Fallback)
+        async function dbWrite(subPath, payload, method = "PUT") {
+            if (db && !usingRestFallback) {
+                const ref = db.ref(`${ROOT_PATH}/${subPath}`);
+                if (method === "PUT") return ref.set(payload);
+                if (method === "PATCH") return ref.update(payload);
+                if (method === "DELETE") return ref.remove();
+            } else {
+                const res = await fetch(`${FIREBASE_DB_URL}/${ROOT_PATH}/${subPath}.json`, {
+                    method: method,
+                    headers: { "Content-Type": "application/json" },
+                    body: method === "DELETE" ? undefined : JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error("REST write error");
+                await fetchFromRest();
+            }
+        }
 
+        // =====================================================================
+        // UTILIDADES Y FORMATO DE CUADRILLAS
+        // =====================================================================
+        function getGuestsArray() {
+            return Object.values(state.guests || {}).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        }
+
+        function getSquadLabel(teamNum) {
+            if (!teamNum) return "Sin cuadrilla";
+            const subtitle = COWBOY_SUBTITLES[(teamNum - 1) % COWBOY_SUBTITLES.length];
+            return `Cuadrilla ${teamNum} • ${subtitle}`;
+        }
+
+        function generateUniqueFolio() {
+            const existingFolios = new Set(getGuestsArray().map(g => g.folio));
+            for (let attempt = 0; attempt < 500; attempt++) {
+                const num = Math.floor(101 + Math.random() * 898); // RODEO-101 a RODEO-999
+                const candidate = `RODEO-${num}`;
+                if (!existingFolios.has(candidate)) return candidate;
+            }
+            return `RODEO-${Math.floor(1000 + Math.random() * 9000)}`;
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const colors = {
+                success: "bg-wood-950 border-emerald-400 text-emerald-300",
+                warning: "bg-wood-950 border-gold-400 text-gold-300",
+                error: "bg-wood-950 border-rose-500 text-rose-300"
+            };
+            const icons = {
+                success: "fa-circle-check text-emerald-400",
+                warning: "fa-star text-gold-400",
+                error: "fa-triangle-exclamation text-rose-400"
+            };
+            toast.className = `pointer-events-auto p-3.5 rounded-xl border-2 shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-bold transition-all duration-300 ${colors[type] || colors.success}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success} text-base shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateX(20px)";
+                setTimeout(() => toast.remove(), 280);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // =====================================================================
+        // NAVEGACIÓN ENTRE VISTAS
+        // =====================================================================
+        function switchView(view) {
+            ["guest", "admin", "projector"].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add("hidden");
+            });
+            document.getElementById(`view-${view}`).classList.remove("hidden");
+
+            const btnGuest = document.getElementById("btn-nav-guest");
+            const btnAdmin = document.getElementById("btn-nav-admin");
+
+            if (view === "guest") {
+                btnGuest.classList.add("hidden");
+                btnAdmin.classList.toggle("hidden", !isAdminUnlocked);
+            } else if (view === "admin") {
+                btnGuest.classList.remove("hidden");
+                btnAdmin.classList.add("hidden");
+                renderAdminStatsAndBadges();
+                renderAdminTable();
+            } else if (view === "projector") {
+                btnGuest.classList.remove("hidden");
+                btnAdmin.classList.remove("hidden");
+                renderProjectorTeams();
+                renderWinnersHistory();
+            }
+        }
+
+        function switchProjectorTab(tab) {
+            const tabTeams = document.getElementById("projector-tab-teams");
+            const tabRaffle = document.getElementById("projector-tab-raffle");
+            const btnTeams = document.getElementById("tab-btn-teams");
+            const btnRaffle = document.getElementById("tab-btn-raffle");
+
+            if (tab === "teams") {
+                tabTeams.classList.remove("hidden");
+                tabRaffle.classList.add("hidden");
+                btnTeams.className = "px-5 py-3 rounded-xl font-western text-xs sm:text-sm tracking-wide transition bg-gold-500 text-wood-950 shadow";
+                btnRaffle.className = "px-5 py-3 rounded-xl font-western text-xs sm:text-sm tracking-wide transition text-parchment-200 hover:text-gold-300";
+            } else {
+                tabTeams.classList.add("hidden");
+                tabRaffle.classList.remove("hidden");
+                btnRaffle.className = "px-5 py-3 rounded-xl font-western text-xs sm:text-sm tracking-wide transition bg-gold-500 text-wood-950 shadow";
+                btnTeams.className = "px-5 py-3 rounded-xl font-western text-xs sm:text-sm tracking-wide transition text-parchment-200 hover:text-gold-300";
+            }
+        }
+
+        // =====================================================================
+        // 1. VISTA INVITADO: REGISTRO EN FIREBASE + BOLETO PERGAMINO
+        // =====================================================================
+        async function handleGuestRegistration(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById("input-guest-name");
+            const deptInput = document.getElementById("input-guest-dept");
+            const submitBtn = document.getElementById("btn-submit-guest");
+
+            const name = nameInput.value.trim();
+            const dept = deptInput.value;
             if (!name || !dept) return;
 
-            // Verificar si ya estaba registrado
-            const existing = appState.guests.find(g => g.name.toLowerCase() === name.toLowerCase());
-            if (existing) {
-                showToast('¡Ya tenías pase registrado! Aquí está tu boleto.', 'warning');
-                showRodeoTicket(existing);
+            // Verificar si ya se había registrado con el mismo nombre exacto
+            const duplicate = getGuestsArray().find(g => g.name.toLowerCase() === name.toLowerCase());
+            if (duplicate) {
+                localStorage.setItem(LOCAL_TICKET_KEY, duplicate.id);
+                displayGuestTicket(duplicate);
+                showToast("¡Ya estabas en la lista! Mostrando tu Pase Oficial.", "warning");
                 return;
             }
 
-            const folioNum = Math.floor(100 + Math.random() * 900);
-            const newCowboy = {
-                id: 'cw-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                name,
-                dept,
-                empId,
-                folio: `RODEO-${folioNum}`,
-                teamIndex: null,
-                excludedFromRaffle: false
-            };
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>REGISTRANDO...</span>`;
 
-            appState.guests.push(newCowboy);
-            saveState();
-            showRodeoTicket(newCowboy);
-            showToast('¡Pase Oficial del Rodeo emitido!');
+            try {
+                const id = "g_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7);
+                const isMgmt = (dept === "Gerencia / Dirección");
+                const guestObj = {
+                    id: id,
+                    name: name,
+                    dept: dept,
+                    folio: generateUniqueFolio(),
+                    timestamp: Date.now(),
+                    team: null,
+                    isManagement: isMgmt,
+                    raffleEligible: !isMgmt,
+                    hasWon: false
+                };
+
+                await dbWrite(`guests/${id}`, guestObj, "PUT");
+                localStorage.setItem(LOCAL_TICKET_KEY, id);
+                displayGuestTicket(guestObj);
+                showToast("¡Bienvenido a la Gran Fiesta Vaquera!");
+                nameInput.value = "";
+                deptInput.selectedIndex = 0;
+            } catch (err) {
+                console.error(err);
+                showToast("Error al guardar en Firebase. Verifica tu conexión.", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>OBTENER MI PASE</span><i class="fa-solid fa-certificate"></i>`;
+            }
         }
 
-        function showRodeoTicket(cowboy) {
-            document.getElementById('ticket-guest-name').textContent = cowboy.name;
-            document.getElementById('ticket-guest-dept').textContent = cowboy.empId
-                ? `${cowboy.dept} • No. ${cowboy.empId}`
-                : cowboy.dept;
-            document.getElementById('ticket-folio').textContent = cowboy.folio;
-
-            document.getElementById('guest-form-card').classList.add('hidden');
-            document.getElementById('guest-ticket-card').classList.remove('hidden');
-            lucide.createIcons();
+        function restoreGuestTicketIfPresent() {
+            const savedId = localStorage.getItem(LOCAL_TICKET_KEY);
+            if (!savedId) return;
+            const found = state.guests && state.guests[savedId];
+            if (found) {
+                displayGuestTicket(found);
+            }
         }
 
-        function resetGuestForm() {
-            document.getElementById('checkin-form').reset();
-            document.getElementById('guest-ticket-card').classList.add('hidden');
-            document.getElementById('guest-form-card').classList.remove('hidden');
+        function displayGuestTicket(guest) {
+            document.getElementById("ticket-display-name").textContent = guest.name;
+            document.getElementById("ticket-display-dept").textContent = guest.dept;
+            document.getElementById("ticket-display-folio").textContent = guest.folio;
+
+            document.getElementById("guest-form-container").classList.add("hidden");
+            document.getElementById("guest-ticket-container").classList.remove("hidden");
         }
 
-        // --- PIN DE SHERIFF ---
+        function allowAnotherGuestOnPhone() {
+            localStorage.removeItem(LOCAL_TICKET_KEY);
+            document.getElementById("guest-ticket-container").classList.add("hidden");
+            document.getElementById("guest-form-container").classList.remove("hidden");
+        }
+
+        // =====================================================================
+        // 2. PANEL SHERIFF / ADMINISTRADOR (PIN 2026)
+        // =====================================================================
         function openPinModal() {
-            if (isSheriffLogged) {
-                switchView('admin');
+            if (isAdminUnlocked) {
+                switchView("admin");
                 return;
             }
-            document.getElementById('admin-pin-input').value = '';
-            document.getElementById('modal-pin').classList.remove('hidden');
-            setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+            document.getElementById("input-admin-pin").value = "";
+            document.getElementById("modal-pin").classList.remove("hidden");
+            setTimeout(() => document.getElementById("input-admin-pin").focus(), 80);
         }
 
         function closePinModal() {
-            document.getElementById('modal-pin').classList.add('hidden');
+            document.getElementById("modal-pin").classList.add("hidden");
         }
 
-        function verifyPin(e) {
+        function handlePinSubmit(e) {
             e.preventDefault();
-            const val = document.getElementById('admin-pin-input').value.trim();
-            if (val === SHERIFF_PIN) {
-                isSheriffLogged = true;
+            const pin = document.getElementById("input-admin-pin").value.trim();
+            if (pin === ADMIN_PIN) {
+                isAdminUnlocked = true;
                 closePinModal();
-                switchView('admin');
-                showToast('Bienvenido a la Oficina del Sheriff');
+                switchView("admin");
+                showToast("Acceso concedido al Panel del Sheriff");
             } else {
-                showToast('Clave incorrecta. Usa 2026', 'error');
-                document.getElementById('admin-pin-input').value = '';
+                showToast("PIN incorrecto", "error");
+                document.getElementById("input-admin-pin").value = "";
             }
         }
 
-        // --- PANEL DE SHERIFF: LÓGICA DE CUADRILLAS ---
-        function updateTeamCount(val) {
-            const count = Math.max(2, Math.min(12, parseInt(val) || 4));
-            appState.teamCount = count;
-            appState.guests.forEach(g => {
-                if (g.teamIndex !== null && g.teamIndex >= count) {
-                    g.teamIndex = g.teamIndex % count;
-                }
-            });
-            saveState();
-            renderAdminPanel();
+        async function saveTeamCountSetting(val) {
+            const parsed = Math.max(2, Math.min(20, parseInt(val) || 6));
+            document.getElementById("input-team-count").value = parsed;
+            await dbWrite("settings/teamCount", parsed, "PUT");
         }
 
-        function randomizeTeams() {
-            if (appState.guests.length === 0) {
-                showToast('Aún no hay vaqueros registrados', 'warning');
+        // Algoritmo Fisher-Yates para mezclar equitativamente
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        async function shuffleAllTeams() {
+            const guests = getGuestsArray();
+            if (guests.length === 0) {
+                showToast("No hay invitados registrados todavía", "warning");
                 return;
             }
 
-            const spreadMgrs = document.getElementById('config-spread-managers').checked;
-            const count = appState.teamCount;
+            const numTeams = Math.max(2, Math.min(20, parseInt(document.getElementById("input-team-count").value) || 6));
+            const separateManagers = document.getElementById("chk-separate-managers").checked;
+            const autoExcludeManagers = document.getElementById("chk-exclude-managers").checked;
 
-            const shuffle = (list) => {
-                const copy = [...list];
-                for (let i = copy.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [copy[i], copy[j]] = [copy[j], copy[i]];
-                }
-                return copy;
-            };
+            const updates = {};
+            updates["settings/teamCount"] = numTeams;
 
-            if (spreadMgrs) {
-                const managers = shuffle(appState.guests.filter(g => isManagement(g.dept)));
-                const others = shuffle(appState.guests.filter(g => !isManagement(g.dept)));
-                let pointer = Math.floor(Math.random() * count);
-
-                managers.forEach(m => {
-                    m.teamIndex = pointer % count;
-                    pointer++;
-                });
-                others.forEach(o => {
-                    o.teamIndex = pointer % count;
-                    pointer++;
-                });
+            let orderedPool = [];
+            if (separateManagers) {
+                // Primero barajamos a Gerencia/Restringidos y luego al resto para que caigan en cuadrillas distintas
+                const managers = shuffleArray(guests.filter(g => g.isManagement || g.dept === "Gerencia / Dirección"));
+                const regulars = shuffleArray(guests.filter(g => !(g.isManagement || g.dept === "Gerencia / Dirección")));
+                orderedPool = [...managers, ...regulars];
             } else {
-                shuffle(appState.guests).forEach((g, i) => {
-                    g.teamIndex = i % count;
-                });
+                orderedPool = shuffleArray(guests);
             }
 
-            saveState();
-            renderAdminPanel();
-            showToast('¡Cuadrillas repartidas al azar!');
+            const startOffset = Math.floor(Math.random() * numTeams);
+            orderedPool.forEach((guest, idx) => {
+                const assignedTeam = ((startOffset + idx) % numTeams) + 1;
+                updates[`guests/${guest.id}/team`] = assignedTeam;
+
+                if (autoExcludeManagers && (guest.isManagement || guest.dept === "Gerencia / Dirección")) {
+                    updates[`guests/${guest.id}/isManagement`] = true;
+                    updates[`guests/${guest.id}/raffleEligible`] = false;
+                }
+            });
+
+            try {
+                await dbWrite("", updates, "PATCH");
+                showToast(`¡${guests.length} invitados repartidos en ${numTeams} cuadrillas!`);
+            } catch (err) {
+                console.error(err);
+                showToast("Error al guardar las cuadrillas en Firebase", "error");
+            }
         }
 
-        function assignUnassignedEquitably() {
-            const unassigned = appState.guests.filter(g => g.teamIndex === null);
-            unassigned.forEach(guest => {
-                let target = 0;
-                let minLen = Infinity;
-                for (let i = 0; i < appState.teamCount; i++) {
-                    const len = appState.guests.filter(g => g.teamIndex === i).length;
-                    if (len < minLen) {
-                        minLen = len;
-                        target = i;
+        async function assignOnlyUnassigned() {
+            const unassigned = getGuestsArray().filter(g => !g.team);
+            if (unassigned.length === 0) return;
+
+            const numTeams = state.settings.teamCount || 6;
+            const counts = {};
+            for (let t = 1; t <= numTeams; t++) counts[t] = 0;
+            getGuestsArray().forEach(g => {
+                if (g.team && counts[g.team] !== undefined) counts[g.team]++;
+            });
+
+            const updates = {};
+            shuffleArray(unassigned).forEach(g => {
+                // Buscar la cuadrilla con menos personas
+                let minTeam = 1;
+                let minVal = Infinity;
+                for (let t = 1; t <= numTeams; t++) {
+                    if (counts[t] < minVal) {
+                        minVal = counts[t];
+                        minTeam = t;
                     }
                 }
-                guest.teamIndex = target;
+                counts[minTeam]++;
+                updates[`guests/${g.id}/team`] = minTeam;
             });
-            saveState();
-            renderAdminPanel();
-            showToast('Forajidos asignados a las cuadrillas');
+
+            await dbWrite("", updates, "PATCH");
+            showToast(`${unassigned.length} recién llegados asignados a cuadrillas.`);
         }
 
-        function changeGuestTeam(id, newVal) {
-            const g = appState.guests.find(x => x.id === id);
-            if (!g) return;
-            g.teamIndex = newVal === 'unassigned' ? null : parseInt(newVal);
-            saveState();
-            renderAdminPanel();
-            showToast(`${g.name} movido de cuadrilla`);
+        // Edición Manual en Tiempo Real por Invitado
+        async function updateGuestTeamManual(guestId, newTeamVal) {
+            const val = newTeamVal === "" ? null : parseInt(newTeamVal);
+            await dbWrite(`guests/${guestId}/team`, val, "PUT");
+            showToast("Cuadrilla actualizada en vivo");
         }
 
-        function toggleExcludeRaffle(id) {
-            const g = appState.guests.find(x => x.id === id);
+        async function toggleGuestRaffleEligibility(guestId) {
+            const g = state.guests[guestId];
             if (!g) return;
-            g.excludedFromRaffle = !g.excludedFromRaffle;
-            saveState();
-            renderAdminPanel();
+            const nextVal = !g.raffleEligible;
+            await dbWrite(`guests/${guestId}/raffleEligible`, nextVal, "PUT");
             showToast(
-                g.excludedFromRaffle
-                    ? `${g.name}: Solo Convivencia (sin premio mayor)`
-                    : `${g.name}: Participa en Rifa Mayor`,
-                g.excludedFromRaffle ? 'warning' : 'success'
+                nextVal
+                    ? `${g.name} ahora participa en premios mayores`
+                    : `${g.name} cambiado a "Solo Convivencia" (excluido de rifa)`,
+                nextVal ? "success" : "warning"
             );
         }
 
-        function blockAllManagersFromRaffle() {
-            const managers = appState.guests.filter(g => isManagement(g.dept));
-            if (managers.length === 0) {
-                showToast('No hay personas de Gerencia / Dirección registradas', 'warning');
-                return;
-            }
-            managers.forEach(m => m.excludedFromRaffle = true);
-            saveState();
-            renderAdminPanel();
-            showToast(`¡Listo! ${managers.length} de Gerencia marcados como "Solo Convivencia"`, 'warning');
+        async function toggleGuestManagerCrown(guestId) {
+            const g = state.guests[guestId];
+            if (!g) return;
+            const nextMgmt = !g.isManagement;
+            await dbWrite(`guests/${guestId}`, {
+                isManagement: nextMgmt,
+                raffleEligible: nextMgmt ? false : true
+            }, "PATCH");
+            showToast(
+                nextMgmt
+                    ? `${g.name} marcado como Gerencia (Solo Convivencia)`
+                    : `${g.name} desmarcado de Gerencia`
+            );
         }
 
-        function removeGuest(id) {
-            appState.guests = appState.guests.filter(g => g.id !== id);
-            saveState();
-            renderAdminPanel();
-            showToast('Registro eliminado');
+        async function deleteSingleGuest(guestId) {
+            const g = state.guests[guestId];
+            if (!g) return;
+            await dbWrite(`guests/${guestId}`, null, "DELETE");
+            if (localStorage.getItem(LOCAL_TICKET_KEY) === guestId) {
+                localStorage.removeItem(LOCAL_TICKET_KEY);
+            }
+            showToast(`Registro de ${g.name} eliminado`, "warning");
         }
 
-        // --- RENDERIZADO DEL PANEL DE SHERIFF ---
-        function renderAdminPanel() {
-            const total = appState.guests.length;
-            const managers = appState.guests.filter(g => isManagement(g.dept));
-            const blockedMgrs = managers.filter(g => g.excludedFromRaffle).length;
-
-            document.getElementById('stat-total').textContent = total;
-            document.getElementById('stat-teams').textContent = appState.teamCount;
-            document.getElementById('stat-blocked-mgr').textContent = blockedMgrs;
-            document.getElementById('stat-total-mgr').textContent = `de ${managers.length} patrones`;
-            document.getElementById('config-team-count').value = appState.teamCount;
-
-            // Sección sin asignar
-            const unassigned = appState.guests.filter(g => g.teamIndex === null);
-            const unassignedSec = document.getElementById('unassigned-section');
-            const unassignedList = document.getElementById('unassigned-list');
-
-            if (unassigned.length > 0) {
-                unassignedSec.classList.remove('hidden');
-                unassignedList.innerHTML = unassigned.map(g => renderCowboyCard(g)).join('');
-            } else {
-                unassignedSec.classList.add('hidden');
-            }
-
-            // Tablero de Cuadrillas
-            const grid = document.getElementById('admin-teams-grid');
-            grid.innerHTML = '';
-
-            for (let i = 0; i < appState.teamCount; i++) {
-                const members = appState.guests.filter(g => g.teamIndex === i);
-                const style = SQUAD_STYLES[i % SQUAD_STYLES.length];
-                const mgrCount = members.filter(g => isManagement(g.dept)).length;
-
-                const card = document.createElement('div');
-                card.className = `wanted-poster rounded-2xl overflow-hidden flex flex-col border-2 ${style.border}`;
-                card.innerHTML = `
-                    <div class="p-3.5 bg-saloon-950 border-b border-gold-600/40">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="font-western text-sm sm:text-base text-gold-400 flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full ${style.dot} shrink-0"></span>
-                                <span>${appState.squadNames[i]}</span>
-                            </h3>
-                            <span class="text-xs font-bold px-2 py-0.5 rounded-full border ${style.badge}">${members.length}</span>
-                        </div>
-                        ${mgrCount > 0 ? `<p class="text-[11px] text-amber-300 mt-1 font-semibold">★ ${mgrCount} Patrón(es) en esta cuadrilla</p>` : ''}
-                    </div>
-                    <div class="p-3 space-y-2.5 flex-grow max-h-[400px] overflow-y-auto">
-                        ${members.length === 0
-                            ? `<p class="text-xs text-amber-200/40 italic text-center py-6">Cuadrilla vacía</p>`
-                            : members.map(g => renderCowboyCard(g)).join('')
-                        }
-                    </div>
-                `;
-                grid.appendChild(card);
-            }
-            lucide.createIcons();
-        }
-
-        function renderCowboyCard(g) {
-            const mgr = isManagement(g.dept);
-            let options = `<option value="unassigned" ${g.teamIndex === null ? 'selected' : ''}>Sin Cuadrilla</option>`;
-            for (let t = 0; t < appState.teamCount; t++) {
-                options += `<option value="${t}" ${g.teamIndex === t ? 'selected' : ''}>Cuadrilla ${t + 1}</option>`;
-            }
-
-            return `
-                <div class="p-2.5 rounded-xl bg-saloon-950 border ${mgr ? 'border-gold-400 bg-gold-500/5' : 'border-gold-600/30'} space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-sm font-bold text-cream">${g.name}</span>
-                                ${mgr ? `<span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-gold-500 text-saloon-950">★ Patrón / Gerencia</span>` : ''}
-                            </div>
-                            <p class="text-[11px] text-amber-200/70">${g.dept} &bull; <span class="font-mono text-gold-400">${g.folio}</span></p>
-                        </div>
-                        <button onclick="removeGuest('${g.id}')" title="Quitar registro" class="text-amber-200/40 hover:text-rose-400 p-1">
-                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-
-                    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-gold-600/20">
-                        <select onchange="changeGuestTeam('${g.id}', this.value)"
-                            class="text-xs bg-saloon-800 border border-gold-600/40 rounded-lg px-2 py-1 text-cream outline-none focus:border-gold-400">
-                            ${options}
-                        </select>
-
-                        <button onclick="toggleExcludeRaffle('${g.id}')"
-                            class="text-[11px] px-2.5 py-1 rounded-lg border font-bold transition flex items-center gap-1 ${
-                                g.excludedFromRaffle
-                                    ? 'bg-amber-500/20 border-amber-400 text-amber-300'
-                                    : 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                            }">
-                            <span>${g.excludedFromRaffle ? 'Solo Convivencia' : 'Participa en Rifa'}</span>
-                        </button>
-                    </div>
-                </div>
-            `;
-        }
-
-        // --- DATOS DE PRUEBA, QR, EXPORTAR/IMPORTAR Y REINICIO ---
-        function loadMockData() {
-            const sampleCowboys = [
-                { name: 'Mateo "El Rápido" Silva', dept: 'Operaciones', empId: '101' },
-                { name: 'Valeria Mendoza', dept: 'Gerencia / Dirección', empId: '004' },
-                { name: 'Santiago Morales', dept: 'Ventas', empId: '205' },
-                { name: 'Camila Rojas', dept: 'TI', empId: '312' },
-                { name: 'Don Roberto Guzmán', dept: 'Gerencia / Dirección', empId: '002' },
-                { name: 'Sofía Castellanos', dept: 'RH', empId: '410' },
-                { name: 'Diego Herrera', dept: 'Logística', empId: '118' },
-                { name: 'Fernanda Ortiz', dept: 'Administración', empId: '509' },
-                { name: 'Alejandro Vargas', dept: 'Gerencia / Dirección', empId: '007' },
-                { name: 'Lucía Paredes', dept: 'Ventas', empId: '220' },
-                { name: 'Emiliano Cruz', dept: 'Operaciones', empId: '134' },
-                { name: 'Renata Navarro', dept: 'Logística', empId: '142' },
-                { name: 'Sebastián Delgado', dept: 'TI', empId: '319' },
-                { name: 'Mariana Salazar', dept: 'Administración', empId: '515' },
-                { name: 'Gabriel Domínguez', dept: 'Operaciones', empId: '150' }
+        // Botón "+15 Prueba" con nombres mexicanos realistas
+        async function seedMockGuests() {
+            const mockPeople = [
+                { name: "Juan Carlos Hernández", dept: "Operaciones" },
+                { name: "María Fernanda López", dept: "Comercial / Ventas" },
+                { name: "Ing. Roberto Villarreal", dept: "Gerencia / Dirección" },
+                { name: "Luis Eduardo Martínez", dept: "Logística y Bodega" },
+                { name: "Ana Sofía González", dept: "Proyectos y Diseño" },
+                { name: "Lic. Patricia Mondragón", dept: "Gerencia / Dirección" },
+                { name: "Carlos Alberto Sánchez", dept: "Sistemas / TI" },
+                { name: "Valeria Guadalupe Pérez", dept: "Administración" },
+                { name: "Jorge Iván Ramírez", dept: "Operaciones" },
+                { name: "Daniela Alejandra Cruz", dept: "Comercial / Ventas" },
+                { name: "Miguel Ángel Flores", dept: "Logística y Bodega" },
+                { name: "Dir. Alejandro Soberón", dept: "Gerencia / Dirección" },
+                { name: "Gabriela Natalia Gómez", dept: "Proyectos y Diseño" },
+                { name: "Fernando José Morales", dept: "Operaciones" },
+                { name: "Paola Montserrat Reyes", dept: "Administración" }
             ];
 
-            sampleCowboys.forEach((c, idx) => {
-                if (!appState.guests.some(g => g.name === c.name)) {
-                    appState.guests.push({
-                        id: 'mock-' + Date.now() + '-' + idx,
-                        name: c.name,
-                        dept: c.dept,
-                        empId: c.empId,
-                        folio: `RODEO-${Math.floor(100 + Math.random() * 900)}`,
-                        teamIndex: null,
-                        excludedFromRaffle: false
-                    });
+            const updates = {};
+            const usedFolios = new Set(getGuestsArray().map(g => g.folio));
+
+            mockPeople.forEach((person, idx) => {
+                const id = "mock_" + Date.now() + "_" + idx;
+                let folio = `RODEO-${Math.floor(101 + Math.random() * 898)}`;
+                while (usedFolios.has(folio)) {
+                    folio = `RODEO-${Math.floor(101 + Math.random() * 898)}`;
                 }
+                usedFolios.add(folio);
+
+                const isMgmt = person.dept === "Gerencia / Dirección";
+                updates[`guests/${id}`] = {
+                    id,
+                    name: person.name,
+                    dept: person.dept,
+                    folio,
+                    timestamp: Date.now() - idx * 1000,
+                    team: null,
+                    isManagement: isMgmt,
+                    raffleEligible: !isMgmt,
+                    hasWon: false
+                };
             });
 
-            randomizeTeams();
-            showToast('+15 Vaqueros cargados y repartidos en cuadrillas');
+            try {
+                await dbWrite("", updates, "PATCH");
+                showToast("¡15 invitados de prueba agregados a Firebase!");
+            } catch (e) {
+                showToast("No se pudieron cargar los datos de prueba", "error");
+            }
         }
 
-        function openQrModal() {
-            const modal = document.getElementById('modal-qr');
-            const container = document.getElementById('qrcode-container');
-            const urlText = document.getElementById('qr-url-text');
-            const url = window.location.href;
+        function openConfirmResetModal() {
+            document.getElementById("modal-confirm-reset").classList.remove("hidden");
+        }
 
-            urlText.textContent = url;
-            modal.classList.remove('hidden');
+        function closeConfirmResetModal() {
+            document.getElementById("modal-confirm-reset").classList.add("hidden");
+        }
 
-            if (!qrInstance) {
-                container.innerHTML = '';
-                qrInstance = new QRCode(container, {
-                    text: url,
-                    width: 200,
-                    height: 200,
-                    colorDark: '#1c120c',
-                    colorLight: '#ffffff',
-                    correctLevel: QRCode.CorrectLevel.H
-                });
+        async function executeClearDatabase() {
+            try {
+                await dbWrite("guests", null, "DELETE");
+                await dbWrite("winners", null, "DELETE");
+                localStorage.removeItem(LOCAL_TICKET_KEY);
+                closeConfirmResetModal();
+                allowAnotherGuestOnPhone();
+                showToast("Base de datos limpia y lista para la fiesta", "warning");
+            } catch (err) {
+                showToast("Error limpiando la base de datos", "error");
             }
-            lucide.createIcons();
+        }
+
+        // Renderizado de Contadores y Tabla del Panel Sheriff
+        function refreshTeamFilterOptions() {
+            const select = document.getElementById("filter-team");
+            const currentVal = select.value;
+            const maxTeam = Math.max(
+                state.settings.teamCount || 6,
+                ...getGuestsArray().map(g => g.team || 0)
+            );
+
+            let html = `<option value="ALL">Todas las Cuadrillas</option><option value="UNASSIGNED">Sin Cuadrilla Asignada</option>`;
+            for (let t = 1; t <= maxTeam; t++) {
+                html += `<option value="${t}">${getSquadLabel(t)}</option>`;
+            }
+            select.innerHTML = html;
+            if ([...select.options].some(o => o.value === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function renderAdminStatsAndBadges() {
+            const all = getGuestsArray();
+            const activeTeamsSet = new Set(all.filter(g => g.team).map(g => g.team));
+            const eligibleCount = all.filter(g => g.raffleEligible && !g.hasWon).length;
+            const restrictedCount = all.filter(g => !g.raffleEligible).length;
+            const unassignedCount = all.filter(g => !g.team).length;
+
+            document.getElementById("stat-total-guests").textContent = all.length;
+            document.getElementById("stat-active-teams").textContent = activeTeamsSet.size;
+            document.getElementById("stat-raffle-eligible").textContent = eligibleCount;
+            document.getElementById("stat-restricted-guests").textContent = restrictedCount;
+
+            const unassignedBadge = document.getElementById("unassigned-badge");
+            const btnAssignNew = document.getElementById("btn-assign-new");
+
+            if (unassignedCount > 0) {
+                unassignedBadge.textContent = `${unassignedCount} sin cuadrilla`;
+                unassignedBadge.classList.remove("hidden");
+                if (activeTeamsSet.size > 0) btnAssignNew.classList.remove("hidden");
+                else btnAssignNew.classList.add("hidden");
+            } else {
+                unassignedBadge.classList.add("hidden");
+                btnAssignNew.classList.add("hidden");
+            }
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById("admin-guests-tbody");
+            if (!tbody) return;
+
+            const search = (document.getElementById("filter-search").value || "").toLowerCase().trim();
+            const teamFilter = document.getElementById("filter-team").value;
+            const deptFilter = document.getElementById("filter-dept").value;
+
+            const numTeams = Math.max(
+                state.settings.teamCount || 6,
+                ...getGuestsArray().map(g => g.team || 0)
+            );
+
+            const filtered = getGuestsArray().filter(g => {
+                if (search && !g.name.toLowerCase().includes(search) && !g.folio.toLowerCase().includes(search)) {
+                    return false;
+                }
+                if (teamFilter === "UNASSIGNED" && g.team) return false;
+                if (teamFilter !== "ALL" && teamFilter !== "UNASSIGNED" && String(g.team) !== teamFilter) return false;
+
+                if (deptFilter === "MANAGERS_ONLY" && !(g.isManagement || !g.raffleEligible)) return false;
+                if (deptFilter !== "ALL" && deptFilter !== "MANAGERS_ONLY" && g.dept !== deptFilter) return false;
+
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-10 text-center text-parchment-200/50 italic">
+                            No hay forajidos que coincidan con el filtro actual.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(g => {
+                let teamOptions = `<option value="" ${!g.team ? "selected" : ""}>-- Sin Cuadrilla --</option>`;
+                for (let t = 1; t <= numTeams; t++) {
+                    teamOptions += `<option value="${t}" ${g.team === t ? "selected" : ""}>Cuadrilla ${t}</option>`;
+                }
+
+                const managerBadge = g.isManagement
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-amber-500/20 text-gold-300 border border-gold-400/50 ml-1.5"><i class="fa-solid fa-crown text-gold-400"></i> Gerencia</span>`
+                    : "";
+
+                const wonBadge = g.hasWon
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 ml-1.5"><i class="fa-solid fa-trophy"></i> Ya ganó</span>`
+                    : "";
+
+                return `
+                    <tr class="hover:bg-wood-800/60 transition ${g.isManagement ? 'bg-amber-950/20' : ''}">
+                        <td class="py-3 px-4 font-mono text-xs font-bold text-gold-400 whitespace-nowrap">
+                            ${escapeHtml(g.folio)}
+                        </td>
+                        <td class="py-3 px-4 font-semibold text-parchment-100">
+                            ${escapeHtml(g.name)}
+                            ${managerBadge}
+                            ${wonBadge}
+                        </td>
+                        <td class="py-3 px-4 text-xs text-parchment-200/80">
+                            ${escapeHtml(g.dept)}
+                        </td>
+                        <td class="py-3 px-4">
+                            <select onchange="updateGuestTeamManual('${g.id}', this.value)"
+                                class="px-2.5 py-1.5 rounded-lg bg-wood-900 border border-gold-500/40 text-xs font-semibold text-parchment-100 outline-none focus:border-gold-400">
+                                ${teamOptions}
+                            </select>
+                        </td>
+                        <td class="py-3 px-4">
+                            <button onclick="toggleGuestRaffleEligibility('${g.id}')"
+                                class="px-3 py-1.5 rounded-lg text-xs font-extrabold border transition inline-flex items-center gap-1.5 ${
+                                    g.raffleEligible
+                                        ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/25'
+                                        : 'bg-amber-500/15 border-amber-500/50 text-amber-300 hover:bg-amber-500/25'
+                                }">
+                                <i class="fa-solid ${g.raffleEligible ? 'fa-ticket' : 'fa-mug-hot'}"></i>
+                                <span>${g.raffleEligible ? 'Participa Rifa' : 'Solo Convivencia'}</span>
+                            </button>
+                        </td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                            <button onclick="toggleGuestManagerCrown('${g.id}')" title="Marcar / Desmarcar como Gerencia"
+                                class="p-2 rounded-lg border transition ${
+                                    g.isManagement
+                                        ? 'bg-gold-500 text-wood-950 border-gold-300'
+                                        : 'bg-wood-900 text-parchment-200/50 border-gold-500/20 hover:text-gold-400'
+                                }">
+                                <i class="fa-solid fa-crown text-xs"></i>
+                            </button>
+                            <button onclick="deleteSingleGuest('${g.id}')" title="Eliminar registro"
+                                class="p-2 rounded-lg bg-wood-900 hover:bg-rose-950 text-parchment-200/50 hover:text-rose-400 border border-gold-500/20 transition">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function exportGuestsCSV() {
+            const guests = getGuestsArray();
+            if (guests.length === 0) {
+                showToast("No hay registros para exportar", "warning");
+                return;
+            }
+            let csv = "\uFEFFFolio,Nombre,Departamento,Cuadrilla,ModalidadRifa,YaGano\n";
+            guests.forEach(g => {
+                const squad = g.team ? getSquadLabel(g.team) : "Sin Cuadrilla";
+                const mode = g.raffleEligible ? "Participa Rifa" : "Solo Convivencia";
+                const won = g.hasWon ? "Si" : "No";
+                csv += `"${g.folio}","${g.name.replace(/"/g, '""')}","${g.dept}","${squad}","${mode}","${won}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "fiesta_vaquera_iho_invitados.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // =====================================================================
+        // MODAL QR DE ENTRADA
+        // =====================================================================
+        function openQrModal() {
+            const modal = document.getElementById("modal-qr");
+            const urlInput = document.getElementById("input-qr-url");
+            const cleanUrl = window.location.href.split("#")[0];
+            urlInput.value = cleanUrl;
+            modal.classList.remove("hidden");
+            regenerateQR(cleanUrl);
         }
 
         function closeQrModal() {
-            document.getElementById('modal-qr').classList.add('hidden');
+            document.getElementById("modal-qr").classList.add("hidden");
         }
 
-        function downloadQR() {
-            const canvas = document.querySelector('#qrcode-container canvas');
-            if (!canvas) {
-                showToast('No se pudo generar la imagen del QR', 'error');
-                return;
-            }
-            const link = document.createElement('a');
-            link.download = 'QR_Fiesta_Vaquera.png';
-            link.href = canvas.toDataURL('image/png');
-            link.click();
-            showToast('Imagen QR descargada');
-        }
-
-        function exportJSON() {
-            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'respaldo_rodeo_fin_de_ano.json';
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Respaldo JSON descargado');
-        }
-
-        function importJSON(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                try {
-                    const data = JSON.parse(ev.target.result);
-                    if (Array.isArray(data.guests)) {
-                        appState = { ...appState, ...data };
-                        saveState();
-                        renderAdminPanel();
-                        showToast('Respaldo JSON restaurado con éxito');
-                    } else {
-                        showToast('Archivo JSON no válido', 'error');
-                    }
-                } catch (err) {
-                    showToast('Error al leer el archivo JSON', 'error');
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function exportCSV() {
-            if (appState.guests.length === 0) {
-                showToast('No hay vaqueros para exportar', 'warning');
-                return;
-            }
-            let csv = 'Folio,Nombre,Area,NoEmpleado,Cuadrilla,EstadoRifa\n';
-            appState.guests.forEach(g => {
-                const squad = g.teamIndex !== null ? appState.squadNames[g.teamIndex] : 'Sin Cuadrilla';
-                const status = g.excludedFromRaffle ? 'Solo Convivencia' : 'Participa en Rifa';
-                csv += `"${g.folio}","${g.name}","${g.dept}","${g.empId || ''}","${squad}","${status}"\n`;
+        function regenerateQR(urlText) {
+            const box = document.getElementById("qrcode-box");
+            box.innerHTML = "";
+            new QRCode(box, {
+                text: urlText || window.location.href,
+                width: 210,
+                height: 210,
+                colorDark: "#1C120C",
+                colorLight: "#FFFFFF",
+                correctLevel: QRCode.CorrectLevel.H
             });
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'cuadrillas_fiesta_vaquera.csv';
+        }
+
+        function downloadQrImage() {
+            const canvas = document.querySelector("#qrcode-box canvas");
+            if (!canvas) return;
+            const a = document.createElement("a");
+            a.href = canvas.toDataURL("image/png");
+            a.download = "QR_Gran_Fiesta_Vaquera_IHO.png";
             a.click();
-            URL.revokeObjectURL(url);
-            showToast('Archivo CSV descargado');
         }
 
-        function openResetModal() {
-            document.getElementById('modal-reset').classList.remove('hidden');
-            lucide.createIcons();
-        }
+        // =====================================================================
+        // 3. MODO PROYECTOR / PANTALLA GIGANTE (100% DISCRETO + TÓMBOLA)
+        // =====================================================================
+        function renderProjectorTeams() {
+            const grid = document.getElementById("projector-teams-grid");
+            const counter = document.getElementById("projector-total-counter");
+            if (!grid) return;
 
-        function closeResetModal() {
-            document.getElementById('modal-reset').classList.add('hidden');
-        }
+            const allGuests = getGuestsArray();
+            counter.textContent = `${allGuests.length} Vaqueros Registrados`;
 
-        function confirmResetEvent() {
-            appState.guests = [];
-            appState.selectedWinningTeam = null;
-            saveState();
-            closeResetModal();
-            renderAdminPanel();
-            showToast('Evento reiniciado por completo', 'warning');
-        }
+            const assignedTeams = [...new Set(allGuests.filter(g => g.team).map(g => g.team))].sort((a, b) => a - b);
 
-        // --- VISTA 3: PROYECTOR / EL GRAN DUELO ---
-        function renderProjectorView() {
-            const grid = document.getElementById('projector-teams-grid');
-            grid.innerHTML = '';
-
-            for (let i = 0; i < appState.teamCount; i++) {
-                const members = appState.guests.filter(g => g.teamIndex === i);
-                const style = SQUAD_STYLES[i % SQUAD_STYLES.length];
-                const isWinner = appState.selectedWinningTeam === i;
-
-                const card = document.createElement('div');
-                card.className = `wanted-poster rounded-2xl overflow-hidden transition-all duration-500 ${
-                    isWinner ? 'scale-[1.03] border-gold-300 animate-pulse-gold' : style.border
-                }`;
-
-                card.innerHTML = `
-                    <div class="p-4 bg-saloon-950 border-b-2 border-gold-600/40 flex items-center justify-between gap-2">
-                        <h3 class="font-western text-base sm:text-lg text-gold-400 flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full ${style.dot} shrink-0"></span>
-                            <span>${appState.squadNames[i]}</span>
-                        </h3>
-                        <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${style.badge}">${members.length}</span>
+            if (assignedTeams.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full saloon-panel rounded-3xl p-12 text-center space-y-3">
+                        <i class="fa-solid fa-hat-cowboy text-5xl text-gold-400"></i>
+                        <h3 class="font-western text-2xl text-parchment-100">¡Bienvenidos al Rodeo IHO!</h3>
+                        <p class="text-parchment-200/75 max-w-lg mx-auto">
+                            Los invitados están escaneando el código QR en la entrada. En unos momentos el Sheriff revelará las cuadrillas oficiales aquí mismo.
+                        </p>
                     </div>
-                    <ul class="p-4 space-y-2 max-h-[340px] overflow-y-auto">
-                        ${members.length === 0
-                            ? `<li class="text-xs text-amber-200/40 italic text-center py-4">Sin integrantes</li>`
-                            : members.map(g => `
-                                <li class="flex items-center justify-between text-sm sm:text-base py-1.5 px-3 rounded-xl bg-saloon-950/70 border border-gold-600/20">
-                                    <span class="font-serif font-semibold text-cream truncate">${g.name}</span>
-                                    <span class="text-xs font-mono text-gold-400 ml-2 shrink-0">${g.folio}</span>
-                                </li>
-                            `).join('')
-                        }
-                    </ul>
                 `;
-                grid.appendChild(card);
-            }
-            lucide.createIcons();
-        }
-
-        function spinWinningTeam() {
-            const eligibleTeams = [];
-            for (let i = 0; i < appState.teamCount; i++) {
-                const eligibleMembers = appState.guests.filter(g => g.teamIndex === i && !g.excludedFromRaffle);
-                if (eligibleMembers.length > 0) eligibleTeams.push(i);
-            }
-
-            if (eligibleTeams.length === 0) {
-                showToast('No hay cuadrillas con vaqueros elegibles para la rifa', 'warning');
                 return;
             }
 
-            const statusEl = document.getElementById('raffle-status');
-            const resultEl = document.getElementById('raffle-result');
-            const subEl = document.getElementById('raffle-subresult');
-            const btn = document.getElementById('btn-spin-team');
+            // IMPORTANTE: Nunca mostrar coronas ni etiquetas de "Solo Convivencia" aquí
+            grid.innerHTML = assignedTeams.map(teamNum => {
+                const members = allGuests
+                    .filter(g => g.team === teamNum)
+                    .sort((a, b) => a.name.localeCompare(b.name));
+                const subtitle = COWBOY_SUBTITLES[(teamNum - 1) % COWBOY_SUBTITLES.length];
 
-            btn.disabled = true;
-            statusEl.textContent = '★ GIRANDO LA RULETA DE CUADRILLAS ★';
-            subEl.textContent = '';
+                return `
+                    <div class="saloon-panel rounded-2xl overflow-hidden flex flex-col">
+                        <div class="p-4 bg-wood-950 border-b-2 border-gold-500/40 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase tracking-widest text-gold-400 block">
+                                    CUADRILLA ${teamNum}
+                                </span>
+                                <h3 class="font-western text-lg sm:text-xl text-parchment-100">
+                                    ${escapeHtml(subtitle)}
+                                </h3>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/50 text-gold-300 font-extrabold text-sm">
+                                ${members.length}
+                            </span>
+                        </div>
+                        <ul class="p-4 space-y-2 max-h-[360px] overflow-y-auto">
+                            ${members.map(m => `
+                                <li class="flex items-center justify-between py-2 px-3 rounded-xl bg-wood-950/75 border border-gold-500/15">
+                                    <span class="font-bold text-parchment-100 text-sm sm:text-base truncate pr-2">
+                                        ${escapeHtml(m.name)}
+                                    </span>
+                                    <span class="font-mono text-xs font-bold text-gold-400 shrink-0">
+                                        ${escapeHtml(m.folio)}
+                                    </span>
+                                </li>
+                            `).join("")}
+                        </ul>
+                    </div>
+                `;
+            }).join("");
+        }
 
-            let ticks = 0;
-            const maxTicks = 24;
-            const interval = setInterval(() => {
-                const rand = eligibleTeams[Math.floor(Math.random() * eligibleTeams.length)];
-                resultEl.textContent = appState.squadNames[rand];
-                ticks++;
+        // Sorteo 1: Cuadrilla Ganadora
+        function spinSquadRaffle() {
+            if (isSpinningRaffle) return;
+            const allGuests = getGuestsArray();
+            const activeTeams = [...new Set(allGuests.filter(g => g.team).map(g => g.team))].sort((a, b) => a - b);
 
-                if (ticks >= maxTicks) {
-                    clearInterval(interval);
-                    const winnerTeam = eligibleTeams[Math.floor(Math.random() * eligibleTeams.length)];
-                    appState.selectedWinningTeam = winnerTeam;
+            if (activeTeams.length === 0) {
+                showToast("Primero mezcla las cuadrillas en el Panel del Sheriff", "warning");
+                return;
+            }
 
-                    statusEl.textContent = '★ ¡CUADRILLA FINALISTA DEL DUELO! ★';
-                    resultEl.innerHTML = `<span class="text-gold-400 western-shadow">${appState.squadNames[winnerTeam]}</span>`;
-                    subEl.textContent = 'Ahora presiona "¡A DARLE AL GATILLO!" para sacar al ganador individual';
-                    btn.disabled = false;
+            isSpinningRaffle = true;
+            const labelEl = document.getElementById("raffle-stage-label");
+            const mainEl = document.getElementById("raffle-stage-main");
+            const subEl = document.getElementById("raffle-stage-sub");
+            const btnSquad = document.getElementById("btn-raffle-squad");
+            const btnIndiv = document.getElementById("btn-raffle-individual");
 
-                    renderProjectorView();
-                    launchWesternConfetti();
+            btnSquad.disabled = true;
+            btnIndiv.disabled = true;
+            labelEl.textContent = "★ GIRANDO LA TÓMBOLA DE CUADRILLAS ★";
+            subEl.textContent = "Redoble de tambores en la cantina...";
+
+            let step = 0;
+            const totalSteps = 28;
+            const timer = setInterval(async () => {
+                const randomTeam = activeTeams[Math.floor(Math.random() * activeTeams.length)];
+                mainEl.textContent = `Cuadrilla ${randomTeam}`;
+                subEl.textContent = COWBOY_SUBTITLES[(randomTeam - 1) % COWBOY_SUBTITLES.length];
+                step++;
+
+                if (step >= totalSteps) {
+                    clearInterval(timer);
+                    const winningTeam = activeTeams[Math.floor(Math.random() * activeTeams.length)];
+                    const subtitle = COWBOY_SUBTITLES[(winningTeam - 1) % COWBOY_SUBTITLES.length];
+                    const memberCount = allGuests.filter(g => g.team === winningTeam).length;
+
+                    labelEl.textContent = "🏆 ¡CUADRILLA GANADORA! 🏆";
+                    mainEl.textContent = `CUADRILLA ${winningTeam}`;
+                    subEl.textContent = `${subtitle} (${memberCount} integrantes)`;
+
+                    fireGoldCopperConfetti();
+
+                    const winId = "win_" + Date.now();
+                    await dbWrite(`winners/${winId}`, {
+                        id: winId,
+                        type: "CUADRILLA",
+                        title: `Cuadrilla ${winningTeam} • ${subtitle}`,
+                        subtitle: `Premio Grupal (${memberCount} integrantes)`,
+                        timestamp: Date.now()
+                    }, "PUT");
+
+                    isSpinningRaffle = false;
+                    btnSquad.disabled = false;
+                    btnIndiv.disabled = false;
                 }
             }, 85);
         }
 
-        function spinWinningPerson() {
-            let pool = [];
-            if (appState.selectedWinningTeam !== null) {
-                pool = appState.guests.filter(g => g.teamIndex === appState.selectedWinningTeam && !g.excludedFromRaffle);
-            } else {
-                pool = appState.guests.filter(g => !g.excludedFromRaffle);
-            }
+        // Sorteo 2: Ganador Individual (Excluye 100% "Solo Convivencia" / Gerencia de forma invisible)
+        function spinIndividualRaffle() {
+            if (isSpinningRaffle) return;
 
-            if (pool.length === 0) {
-                showToast('No hay participantes habilitados en este grupo', 'warning');
+            const allGuests = getGuestsArray();
+            // Filtro estricto: SOLO quienes tienen raffleEligible === true y hasWon !== true pueden ganar
+            const eligiblePool = allGuests.filter(g => g.raffleEligible === true && g.hasWon !== true);
+
+            if (eligiblePool.length === 0) {
+                showToast("No quedan participantes elegibles sin premio (puedes reiniciar ganadores)", "warning");
                 return;
             }
 
-            const statusEl = document.getElementById('raffle-status');
-            const resultEl = document.getElementById('raffle-result');
-            const subEl = document.getElementById('raffle-subresult');
-            const btn = document.getElementById('btn-spin-person');
+            isSpinningRaffle = true;
+            const labelEl = document.getElementById("raffle-stage-label");
+            const mainEl = document.getElementById("raffle-stage-main");
+            const subEl = document.getElementById("raffle-stage-sub");
+            const btnSquad = document.getElementById("btn-raffle-squad");
+            const btnIndiv = document.getElementById("btn-raffle-individual");
 
-            btn.disabled = true;
-            statusEl.textContent = '★ APUNTANDO AL GANADOR... ★';
-            subEl.textContent = '';
+            btnSquad.disabled = true;
+            btnIndiv.disabled = true;
+            labelEl.textContent = "★ APUNTANDO AL FORAJIDO AFORTUNADO... ★";
 
-            let ticks = 0;
-            const maxTicks = 32;
-            const interval = setInterval(() => {
-                const rand = pool[Math.floor(Math.random() * pool.length)];
-                resultEl.textContent = rand.name;
-                subEl.textContent = `${rand.folio} • ${rand.dept}`;
-                ticks++;
+            // Durante el giro visual pueden pasar todos los nombres para total naturalidad,
+            // pero el ganador final se elige EXCLUSIVAMENTE de eligiblePool
+            const visualSpinPool = allGuests.length > 0 ? allGuests : eligiblePool;
 
-                if (ticks >= maxTicks) {
-                    clearInterval(interval);
-                    const winner = pool[Math.floor(Math.random() * pool.length)];
-                    const squadLabel = winner.teamIndex !== null ? appState.squadNames[winner.teamIndex] : 'Forajido VIP';
+            let step = 0;
+            const totalSteps = 36;
+            const timer = setInterval(async () => {
+                const tempGuest = visualSpinPool[Math.floor(Math.random() * visualSpinPool.length)];
+                mainEl.textContent = tempGuest.name;
+                subEl.textContent = `${tempGuest.folio} • ${tempGuest.team ? getSquadLabel(tempGuest.team) : tempGuest.dept}`;
+                step++;
 
-                    statusEl.textContent = '🏆 ¡TENEMOS GANADOR DEL GRAN DUELO! 🏆';
-                    resultEl.innerHTML = `<span class="text-gold-400 western-shadow">${winner.name}</span>`;
-                    subEl.textContent = `${winner.folio} • ${winner.dept} (${squadLabel})`;
-                    btn.disabled = false;
+                if (step >= totalSteps) {
+                    clearInterval(timer);
 
-                    launchWesternConfetti();
-                    setTimeout(launchWesternConfetti, 600);
+                    // Selección final 100% garantizada dentro de eligiblePool (sin Gerencia / Solo Convivencia)
+                    const winner = eligiblePool[Math.floor(Math.random() * eligiblePool.length)];
+                    const squadText = winner.team ? getSquadLabel(winner.team) : winner.dept;
+
+                    labelEl.textContent = "🎉 ¡TENEMOS GANADOR DEL PREMIO MAYOR! 🎉";
+                    mainEl.textContent = winner.name;
+                    subEl.textContent = `${winner.folio} • ${squadText}`;
+
+                    fireGoldCopperConfetti();
+                    setTimeout(fireGoldCopperConfetti, 650);
+
+                    const winId = "win_" + Date.now();
+                    await dbWrite("", {
+                        [`guests/${winner.id}/hasWon`]: true,
+                        [`winners/${winId}`]: {
+                            id: winId,
+                            type: "INDIVIDUAL",
+                            title: winner.name,
+                            subtitle: `${winner.folio} • ${squadText}`,
+                            timestamp: Date.now()
+                        }
+                    }, "PATCH");
+
+                    isSpinningRaffle = false;
+                    btnSquad.disabled = false;
+                    btnIndiv.disabled = false;
                 }
             }, 90);
         }
 
-        function launchWesternConfetti() {
-            if (typeof confetti === 'function') {
+        function renderWinnersHistory() {
+            const container = document.getElementById("winners-history-list");
+            if (!container) return;
+
+            const list = Object.values(state.winners || {}).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <p class="text-xs text-parchment-200/50 italic text-center py-8">
+                        Aún no hay ganadores registrados en esta ronda.
+                    </p>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(w => `
+                <div class="p-3 rounded-xl bg-wood-950 border border-gold-500/35 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-gold-500/20 text-gold-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid ${w.type === 'CUADRILLA' ? 'fa-people-group' : 'fa-crown'} text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-gold-400 block">
+                            ${escapeHtml(w.type)}
+                        </span>
+                        <p class="font-bold text-sm text-parchment-100 truncate">${escapeHtml(w.title)}</p>
+                        <p class="text-xs text-parchment-200/70 truncate">${escapeHtml(w.subtitle)}</p>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        async function resetWinnersHistory() {
+            const updates = { winners: null };
+            getGuestsArray().forEach(g => {
+                if (g.hasWon) updates[`guests/${g.id}/hasWon`] = false;
+            });
+            await dbWrite("", updates, "PATCH");
+            showToast("Historial reiniciado: todos los elegibles vuelven a participar");
+        }
+
+        function fireGoldCopperConfetti() {
+            if (typeof confetti === "function") {
                 confetti({
-                    particleCount: 95,
-                    spread: 75,
+                    particleCount: 110,
+                    spread: 80,
                     origin: { y: 0.6 },
-                    colors: ['#d99b26', '#fde68a', '#b45309', '#10b981', '#ffffff']
+                    colors: ["#F2C14E", "#D99B26", "#B45309", "#F5E6C8", "#EA580C"]
                 });
             }
         }
